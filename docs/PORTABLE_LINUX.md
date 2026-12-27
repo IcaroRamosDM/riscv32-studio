@@ -1,7 +1,7 @@
-# Portable Linux 1.9.0-rc1
+# Portable Linux 1.9.0-rc3
 
 Download the portable TAR from the
-[official prerelease](https://github.com/IcaroRamosDM/riscv32-studio/releases/tag/v1.9.0-rc1).
+[official prerelease](https://github.com/IcaroRamosDM/riscv32-studio/releases/tag/v1.9.0-rc3).
 It targets **Ubuntu 26.04 x86-64 / glibc >= 2.43** with a graphical desktop.
 The launcher checks glibc before starting. Debian 12/13 and Ubuntu 24.04 are
 outside this package's supported baseline.
@@ -39,5 +39,5 @@ a publisher signature.
 
 ## First run
 
-Open About and confirm **1.9.0-rc1**. The advanced C17/Assembly workspace opens
+Open About and confirm **1.9.0-rc3**. The advanced C17/Assembly workspace opens
 by default. Start a tutorial and use Terminal for input/output.

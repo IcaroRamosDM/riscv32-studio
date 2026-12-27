@@ -39,10 +39,10 @@ The configuration dialog explains the relevant controls for the selected profile
 
 ## 1. Install and open
 
-### Linux 1.9.0-rc1
+### Linux 1.9.0-rc3
 
 Download the DEB or portable archive from the
-[1.9.0-rc1 prerelease](https://github.com/IcaroRamosDM/riscv32-studio/releases/tag/v1.9.0-rc1).
+[1.9.0-rc3 prerelease](https://github.com/IcaroRamosDM/riscv32-studio/releases/tag/v1.9.0-rc3).
 This package targets **Ubuntu 26.04 x86-64 with glibc 2.43 or newer** and a
 working graphical desktop. Qt, Python, RISC-V compilers and GDB are bundled.
 Debian 12/13 and Ubuntu 24.04 do not meet this package's glibc requirement.
@@ -50,11 +50,11 @@ Debian 12/13 and Ubuntu 24.04 do not meet this package's glibc requirement.
 For the DEB, use Ubuntu's package installer or run in the download directory:
 
 ```sh
-sudo apt install ./RISC-V-Studio-1.9.0-rc1-Linux-amd64.deb
+sudo apt install ./RISC-V-Studio-1.9.0-rc3-Linux-amd64.deb
 ```
 
 Open **RISC-V Studio** from application search, or run
-`/opt/riscv32-studio/RISC-V-Studio`. Verify **1.9.0-rc1** in **About**.
+`/opt/riscv32-studio/RISC-V-Studio`. Verify **1.9.0-rc3** in **About**.
 To remove the installed package, use `sudo apt remove riscv32-studio`.
 Keep personal source files and projects outside the application folder.
 

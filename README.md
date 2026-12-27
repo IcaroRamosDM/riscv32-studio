@@ -20,15 +20,21 @@ GitHub’s **Source code** archives contain the documentation and examples. Down
 
 | Version | Platform and status | Downloads |
 | --- | --- | --- |
-| **1.9.0-rc1** | **Linux prerelease**, Ubuntu 26.04 x86-64 / glibc >= 2.43 | [DEB installer](https://github.com/IcaroRamosDM/riscv32-studio/releases/download/v1.9.0-rc1/RISC-V-Studio-1.9.0-rc1-Linux-amd64.deb) · [Portable TAR](https://github.com/IcaroRamosDM/riscv32-studio/releases/download/v1.9.0-rc1/RISC-V-Studio-1.9.0-rc1-Linux-x86_64-portable.tar.gz) |
+| **1.9.0-rc3** | **Linux prerelease**, Ubuntu 26.04 x86-64 / glibc >= 2.43 | [DEB installer](https://github.com/IcaroRamosDM/riscv32-studio/releases/download/v1.9.0-rc3/RISC-V-Studio-1.9.0-rc3-Linux-amd64.deb) · [Portable TAR](https://github.com/IcaroRamosDM/riscv32-studio/releases/download/v1.9.0-rc3/RISC-V-Studio-1.9.0-rc3-Linux-x86_64-portable.tar.gz) |
 | **1.0.0** | Previous stable release, Windows and Linux | [Keep using or download 1.0.0](https://github.com/IcaroRamosDM/riscv32-studio/releases/tag/v1.0.0) |
 
-[Latest candidate and release notes](https://github.com/IcaroRamosDM/riscv32-studio/releases/tag/v1.9.0-rc1) ·
+[Latest candidate and release notes](https://github.com/IcaroRamosDM/riscv32-studio/releases/tag/v1.9.0-rc3) ·
 [All releases](https://github.com/IcaroRamosDM/riscv32-studio/releases) ·
-[Candidate SHA-256 checksums](https://github.com/IcaroRamosDM/riscv32-studio/releases/download/v1.9.0-rc1/SHA256SUMS.txt) ·
-[Instruções em português](docs/releases/1.9.0-rc1.md)
+[Candidate SHA-256 checksums](https://github.com/IcaroRamosDM/riscv32-studio/releases/download/v1.9.0-rc3/SHA256SUMS.txt) ·
+[Instruções em português](docs/releases/1.9.0-rc3.md)
 
-Package revision 1 updates the installed manuals and offline help. The Debian package version is `1.9.0~rc1-1`.
+The Debian package version is `1.9.0~rc3`. This candidate includes the following fixes.
+
+- Interpret compressed instructions using the selected RV32 or RV64 profile.
+- Keep source stepping consistent after switching harts and rewinding history.
+- Check project names, path collisions, text and size before replacing saved files.
+- Keep restored source files out of temporary directories and protect drafts while
+  opening a project. Leave the running program alone on empty input without a newline.
 
 The Linux candidate includes Qt, Python, RISC-V compilers, GDB, guest
 libraries, examples and offline help. It requires a graphical desktop.
@@ -40,7 +46,7 @@ For Windows, use the installer or portable package from version 1.0.0.
 For the DEB, open it with Ubuntu's package installer or run:
 
 ```sh
-sudo apt install ./RISC-V-Studio-1.9.0-rc1-Linux-amd64.deb
+sudo apt install ./RISC-V-Studio-1.9.0-rc3-Linux-amd64.deb
 ```
 
 Open **RISC-V Studio** from application search. Its installed executable is
@@ -90,14 +96,14 @@ compiler and Make.
 - [Advanced workspace](docs/ADVANCED_GUIDE.md)
 - [Terminal and panels](docs/TERMINAL_AND_WORKSPACE.md)
 - [C standard library](docs/C_STANDARD_LIBRARY.md)
-- [Linux release notes](docs/releases/1.9.0-rc1.md)
+- [Linux release notes](docs/releases/1.9.0-rc3.md)
 
 The 1.0.0 release retains its
 [original documentation](https://github.com/IcaroRamosDM/riscv32-studio/tree/v1.0.0).
 
 ## Dependency sources and licenses
 
-[Download the matching dependency sources](https://github.com/IcaroRamosDM/riscv32-studio/releases/download/v1.9.0-rc1/RISC-V-Studio-1.9.0-rc1-Third-Party-Sources.tar.gz).
+[Download the matching dependency sources](https://github.com/IcaroRamosDM/riscv32-studio/releases/download/v1.9.0-rc3/RISC-V-Studio-1.9.0-rc3-Third-Party-Sources.tar.gz).
 These are not needed to run Studio. They include pinned upstream archives,
 local patches/build helpers and the exact Ubuntu native source packages.
 [Source availability](SOURCE_AVAILABILITY.md) and

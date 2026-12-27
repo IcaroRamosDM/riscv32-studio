@@ -1,6 +1,6 @@
-# Dependency source availability — 1.9.0-rc1
+# Dependency source availability — 1.9.0-rc3
 
-The Linux prerelease provides `RISC-V-Studio-1.9.0-rc1-Third-Party-Sources.tar.gz` alongside its binary downloads.
+The Linux prerelease provides `RISC-V-Studio-1.9.0-rc3-Third-Party-Sources.tar.gz` alongside its binary downloads.
 The independent components retain their licenses; the Studio application
 license does not restrict their rights.
 
@@ -34,7 +34,7 @@ files. The application license does not forbid reverse engineering needed
 to debug modifications to LGPL-covered libraries. A full integrity check
 reports intentional file replacements as differences from the original package.
 
-[Official candidate release](https://github.com/IcaroRamosDM/riscv32-studio/releases/tag/v1.9.0-rc1). The
+[Official candidate release](https://github.com/IcaroRamosDM/riscv32-studio/releases/tag/v1.9.0-rc3). The
 [1.0.0 release](https://github.com/IcaroRamosDM/riscv32-studio/releases/tag/v1.0.0) keeps its separate original source download.
 GitHub's automatic Source code ZIP/TAR is the public documentation repository,
 not this matching dependency-source archive or the private desktop source.
