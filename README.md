@@ -23,10 +23,8 @@ GitHub’s **Source code** archives contain the documentation and examples. Down
 | Version | Platform and status | Downloads |
 | --- | --- | --- |
 | **1.9.0-rc4** | **Linux prerelease**, Ubuntu 26.04 x86-64 / glibc >= 2.43 | [DEB installer](https://github.com/IcaroRamosDM/riscv32-studio/releases/download/v1.9.0-rc4/RISC-V-Studio-1.9.0-rc4-Linux-amd64.deb) · [Portable TAR](https://github.com/IcaroRamosDM/riscv32-studio/releases/download/v1.9.0-rc4/RISC-V-Studio-1.9.0-rc4-Linux-x86_64-portable.tar.gz) |
-| **1.0.0** | **Windows 10/11 x64**, stable | [Installer and portable downloads](https://github.com/IcaroRamosDM/riscv32-studio/releases/tag/v1.0.0) |
 
 [Latest candidate and release notes](https://github.com/IcaroRamosDM/riscv32-studio/releases/tag/v1.9.0-rc4) ·
-[All releases](https://github.com/IcaroRamosDM/riscv32-studio/releases) ·
 [Candidate SHA-256 checksums](https://github.com/IcaroRamosDM/riscv32-studio/releases/download/v1.9.0-rc4/SHA256SUMS.txt) ·
 [Installation and changes in RC4](docs/releases/1.9.0-rc4.md)
 
@@ -57,7 +55,6 @@ The Debian package version is `1.9.0~rc4`.
 The Linux candidate includes Qt, Python, RISC-V compilers, GDB, guest
 libraries, examples and offline help. It requires a graphical desktop.
 Debian 12/13 and Ubuntu 24.04 do **not** meet this package's glibc requirement.
-For Windows, use the installer or portable package from version 1.0.0.
 
 ## Install the Linux candidate
 
@@ -116,9 +113,6 @@ compiler and Make.
 - [Terminal and panels](docs/TERMINAL_AND_WORKSPACE.md)
 - [C standard library](docs/C_STANDARD_LIBRARY.md)
 - [Linux release notes](docs/releases/1.9.0-rc4.md)
-
-The 1.0.0 release retains its
-[original documentation](https://github.com/IcaroRamosDM/riscv32-studio/tree/v1.0.0).
 
 ## Dependency sources and licenses
 

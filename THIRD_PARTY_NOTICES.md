@@ -26,6 +26,5 @@ Source payloads are checked against source-package descriptors and inventories.
 Studio's closed-source application license does not limit rights granted by
 any component license.
 
-Historical 1.0.0 components and their original source download remain in
-[the 1.0.0 release](https://github.com/IcaroRamosDM/riscv32-studio/releases/tag/v1.0.0) and its
+Dependencies for 1.0.0 are available in the [source archive](https://github.com/IcaroRamosDM/riscv32-studio/releases/download/v1.9.0-rc4/RISC-V-Studio-1.0.0-Third-Party-Sources.zip). See the
 [versioned notices](https://github.com/IcaroRamosDM/riscv32-studio/blob/v1.0.0/THIRD_PARTY_NOTICES.md).

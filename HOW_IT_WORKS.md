@@ -9,9 +9,8 @@ The host runs the Studio executable. Studio invokes a cross compiler that
 produces instructions for a different processor: RV32I. The C simulator then
 executes those guest instructions against its own register array and RAM buffer.
 
-For example, a Windows x86-64 computer runs a native Windows Studio executable.
-The compiled lesson is RV32I code, and never executes directly on the Windows CPU.
-It executes inside the simulator.
+On a Linux x86-64 host, the native Studio process runs the simulator.
+In an RV32I lesson, the simulator interprets the compiled guest instructions.
 
 ![Software Path](docs/images/software-path.png)
 
@@ -206,15 +205,10 @@ supported, so a rejected save does not deliberately replace an existing file.
 
 ## 12. Platform packaging
 
-The same C machine runs in Windows and Linux builds. Linux uses the system's
-ELF/DWARF libraries; Windows uses the bundled Python/pyelftools bridge to obtain
-metadata. The Windows compiler and Python runtime are bundled for offline builds.
-
-The installer and portable ZIP keep those files in an ordinary application
-folder. The single EXE stores a compressed copy, extracts a temporary workspace,
-then launches the application. Extraction changes startup behavior and disk use,
-not simulator features. The supplied folder distribution also allows replacement
-of compatible shared libraries under their own license terms.
+The Linux packages include the simulator, Qt libraries, compilers, tools and
+offline lessons. The [installation guide](HOW_TO_USE.md#1-install-and-open)
+covers both the Debian installer and the portable archive. Keep the extracted
+folder together so the tools can find their runtime libraries.
 
 ## Further reading
 

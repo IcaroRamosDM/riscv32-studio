@@ -18,7 +18,6 @@ Switch between **Focus on code** and **Show panels** to recover the layout.
 Use the **Terminal** tab or **Ctrl+Alt+J**. The new colors are on by default.
 Turn off **View → Identity colors** to compare the previous theme for this session.
 
-
 The advanced C17/Assembly workspace opens by default. Start with
 **Learn by doing** above the editor, or **Help > Tutorials and examples**.
 Use [the practical guide](docs/ADVANCED_GUIDE.md), also available
@@ -92,14 +91,6 @@ python/bin/python3 tools/verify_portable.py .
 
 Exporting a native host C executable requires
 a separate system C compiler and Make.
-
-### Windows and the previous stable release
-
-The [1.0.0 release](https://github.com/IcaroRamosDM/riscv32-studio/releases/tag/v1.0.0)
-retains its Windows installer, portable ZIP, single portable EXE and original
-Linux downloads.
-Use the original [1.0.0 installation guide](https://github.com/IcaroRamosDM/riscv32-studio/blob/v1.0.0/HOW_TO_USE.md#1-install-and-open)
-for those packages and their version-specific requirements.
 
 ## 2. Understand the workspace
 
@@ -740,14 +731,12 @@ execution between instructions; Cancel build stops compilation.
 | Back cannot go farther | The oldest event was discarded, history is disabled, or history was reset. |
 | Variables show unavailable | Try another instruction at -O0. Some DWARF locations/optimized values are not recoverable. |
 | Build reports a missing label or opcode | Click the diagnostic; for an Assembly label check the trailing colon. |
-| Compiler/Python cannot start on Windows | Extract the complete ZIP; keep its tools/runtime/Python/toolchain files together. |
 | Linux cannot find a shared library/compiler | Install via the DEB package manager, or run the archive's dependency installer. |
 | Header cannot be found | Save the C file in the directory containing the quoted header, then rebuild. |
 | Source diagnostic no longer navigates after editing | Rebuild so diagnostics refer to the current snapshot. |
 | Raw binary shows unexpected instructions | Verify architecture, entry/load addresses and byte order; raw files have no metadata. |
 | Assembly faults on a load/store | Check the effective address, required alignment and whether every accessed byte fits RAM. |
 | Source will not open | Use a regular UTF-8 text file without NUL bytes, up to 4 MiB. |
-| Windows reports an operating-system security block | Record the Windows error message and check the installation instructions for your package. |
 | An optimization result differs unexpectedly | Check defined C behavior and inputs; compare actual instructions and observable data. |
 
 Building an unsaved editor is supported. Closing/opening another source prompts

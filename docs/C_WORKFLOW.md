@@ -82,12 +82,6 @@ On Linux, from the extracted application folder, with the dependencies installed
 python3 tools/build_guest.py --source /path/to/main.c /path/to/helper.c --output /path/to/output/program --ram 64KiB --stack 4KiB --opt 0
 ~~~
 
-On Windows PowerShell, from the extracted application folder:
-
-~~~powershell
-.\python\python.exe .\tools\build_guest.py --source C:\work\main.c C:\work\helper.c --output C:\work\output\program --ram 64KiB --stack 4KiB --opt 0 --cross-prefix .\toolchain\bin\riscv-none-elf-
-~~~
-
 Replace the example paths with actual files. Quoted local include directories can
 be added with --include-dir. The output prefix produces the ELF, binary and
 associated listings/metadata. Open the resulting ELF through

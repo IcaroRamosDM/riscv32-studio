@@ -10,7 +10,7 @@ GNU binutils, GDB 17.1, guest libraries, examples and offline help.
 | --- | --- |
 | RISC-V-Studio-1.9.0-rc4-Linux-amd64.deb | Ubuntu installer, desktop integration and application under `/opt/riscv32-studio`. |
 | RISC-V-Studio-1.9.0-rc4-Linux-x86_64-portable.tar.gz | Complete portable folder; extract it and run `RISC-V-Studio`. |
-| SHA256SUMS.txt | SHA-256 checksums for this release's downloads. |
+| SHA256SUMS.txt | SHA-256 checksums for the original RC4 assets. |
 | RISC-V-Studio-1.9.0-rc4-Third-Party-Sources.tar.gz | Matching dependency sources, patches, build helpers and source indexes. |
 | LEIA-ME.txt / NOTAS_DA_VERSAO.md | Portuguese installation instructions and release notes. |
 | LICENSE.txt / SOURCE_AVAILABILITY.md | Application license and independent dependency source information. |
@@ -23,12 +23,11 @@ A graphical desktop is required. Debian 12/13 and Ubuntu 24.04 do not meet this
 package's glibc requirement. Building exported native host C
 programs requires a separately installed C compiler and Make.
 
-## Windows
+## Earlier builds
 
-The [1.0.0 release](https://github.com/IcaroRamosDM/riscv32-studio/releases/tag/v1.0.0)
-provides the Windows packages, checksums, dependency source ZIP and documentation.
-See [previous Linux dependency sources](../SOURCE_AVAILABILITY.md#sources-for-previous-linux-downloads) for earlier builds.
-The latest stable release remains 1.0.0 while 1.9.0-rc4 is a prerelease.
+[Matching dependency sources and checksums](../SOURCE_AVAILABILITY.md#archived-dependency-sources)
+remain available for historical installations. The only application packages
+currently distributed are the Linux RC4 installer and portable archive.
 
 GitHub's automatic Source code ZIP/TAR contains the public documentation and
 examples. It is not an application installer or the matching dependency-source

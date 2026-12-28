@@ -111,7 +111,7 @@ and machine unchanged. The exported name is generated from the entry address,
 for example `fn_00001000`; supply a `main`/startup and appropriate environment if
 you want to compile it. Types and input registers are inferred. Memory addresses
 are simulated RV32 addresses, not valid pointers to dereference in a normal
-Windows/Linux host application. Low absolute addresses can also trigger compiler
+Linux host application. Low absolute addresses can also trigger compiler
 diagnostics. Calls and other `rv32_*` operations require manual completion using
 the machine model; they are not supplied library functions or recovered APIs.
 For an inferred jump table, `rv32_unresolved_jump(target)` must continue the
