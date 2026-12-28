@@ -38,3 +38,14 @@ reports intentional file replacements as differences from the original package.
 [1.0.0 release](https://github.com/IcaroRamosDM/riscv32-studio/releases/tag/v1.0.0) keeps its separate original source download.
 GitHub's automatic Source code ZIP/TAR is the public documentation repository,
 not this matching dependency-source archive or the private desktop source.
+
+## Sources for previous Linux downloads
+
+RC1 and RC3 were earlier builds of the Linux application. Their installers have
+been retired. Use the matching source archive below for a previous installation.
+For a new installation, use [RC4](https://github.com/IcaroRamosDM/riscv32-studio/releases/tag/v1.9.0-rc4).
+
+| Build | Dependency sources | SHA-256 |
+| --- | --- | --- |
+| RC1 | [Download archive](https://github.com/IcaroRamosDM/riscv32-studio/releases/download/v1.9.0-rc4/RISC-V-Studio-1.9.0-rc1-Third-Party-Sources.tar.gz) | `3ee208aae2af9ed0fd1552f060783dbe0edce14f4175293b729d491c2a14ea04` |
+| RC3 | [Download archive](https://github.com/IcaroRamosDM/riscv32-studio/releases/download/v1.9.0-rc4/RISC-V-Studio-1.9.0-rc3-Third-Party-Sources.tar.gz) | `ec7dd48dbf9f52bb5a86cd4d76d1651c4c89564ffacee7329e5237735eaec5d2` |

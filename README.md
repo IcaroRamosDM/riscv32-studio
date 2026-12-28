@@ -23,7 +23,7 @@ GitHub’s **Source code** archives contain the documentation and examples. Down
 | Version | Platform and status | Downloads |
 | --- | --- | --- |
 | **1.9.0-rc4** | **Linux prerelease**, Ubuntu 26.04 x86-64 / glibc >= 2.43 | [DEB installer](https://github.com/IcaroRamosDM/riscv32-studio/releases/download/v1.9.0-rc4/RISC-V-Studio-1.9.0-rc4-Linux-amd64.deb) · [Portable TAR](https://github.com/IcaroRamosDM/riscv32-studio/releases/download/v1.9.0-rc4/RISC-V-Studio-1.9.0-rc4-Linux-x86_64-portable.tar.gz) |
-| **1.0.0** | Previous stable release, Windows and Linux | [Keep using or download 1.0.0](https://github.com/IcaroRamosDM/riscv32-studio/releases/tag/v1.0.0) |
+| **1.0.0** | **Windows 10/11 x64**, stable | [Installer and portable downloads](https://github.com/IcaroRamosDM/riscv32-studio/releases/tag/v1.0.0) |
 
 [Latest candidate and release notes](https://github.com/IcaroRamosDM/riscv32-studio/releases/tag/v1.9.0-rc4) ·
 [All releases](https://github.com/IcaroRamosDM/riscv32-studio/releases) ·

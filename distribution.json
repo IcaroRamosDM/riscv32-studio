@@ -21,35 +21,9 @@
         "NOTAS_DA_VERSAO.md",
         "RISC-V-Studio-1.9.0-rc4-Linux-amd64.deb",
         "RISC-V-Studio-1.9.0-rc4-Linux-x86_64-portable.tar.gz",
-        "RISC-V-Studio-1.9.0-rc4-Third-Party-Sources.tar.gz"
-      ]
-    },
-    {
-      "tag": "v1.9.0-rc3",
-      "prerelease": true,
-      "assets": [
-        "SHA256SUMS.txt",
-        "LEIA-ME.txt",
-        "SOURCE_AVAILABILITY.md",
-        "LICENSE.txt",
-        "NOTAS_DA_VERSAO.md",
-        "RISC-V-Studio-1.9.0-rc3-Linux-amd64.deb",
-        "RISC-V-Studio-1.9.0-rc3-Linux-x86_64-portable.tar.gz",
+        "RISC-V-Studio-1.9.0-rc4-Third-Party-Sources.tar.gz",
+        "RISC-V-Studio-1.9.0-rc1-Third-Party-Sources.tar.gz",
         "RISC-V-Studio-1.9.0-rc3-Third-Party-Sources.tar.gz"
-      ]
-    },
-    {
-      "tag": "v1.9.0-rc1",
-      "prerelease": true,
-      "assets": [
-        "SHA256SUMS.txt",
-        "LEIA-ME.txt",
-        "SOURCE_AVAILABILITY.md",
-        "LICENSE.txt",
-        "NOTAS_DA_VERSAO.md",
-        "RISC-V-Studio-1.9.0-rc1-Linux-amd64.deb",
-        "RISC-V-Studio-1.9.0-rc1-Linux-x86_64-portable.tar.gz",
-        "RISC-V-Studio-1.9.0-rc1-Third-Party-Sources.tar.gz"
       ]
     },
     {
@@ -58,8 +32,6 @@
       "assets": [
         "SHA256SUMS.txt",
         "LICENSE.txt",
-        "riscv32-studio_1.0.0_amd64.deb",
-        "riscv32-studio-1.0.0-linux-x86_64.tar.gz",
         "RISC-V-Studio-1.0.0-Windows-Setup.exe",
         "RISC-V-Studio-1.0.0-Windows-Portable.exe",
         "RISC-V-Studio-1.0.0-Windows-Portable.zip",

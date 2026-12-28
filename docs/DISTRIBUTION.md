@@ -23,11 +23,11 @@ A graphical desktop is required. Debian 12/13 and Ubuntu 24.04 do not meet this
 package's glibc requirement. Building exported native host C
 programs requires a separately installed C compiler and Make.
 
-## Previous release
+## Windows
 
 The [1.0.0 release](https://github.com/IcaroRamosDM/riscv32-studio/releases/tag/v1.0.0)
-remains available with its original Windows/Linux packages, checksums, dependency
-source ZIP and documentation. Each tag retains its own documentation and downloads.
+provides the Windows packages, checksums, dependency source ZIP and documentation.
+See [previous Linux dependency sources](../SOURCE_AVAILABILITY.md#sources-for-previous-linux-downloads) for earlier builds.
 The latest stable release remains 1.0.0 while 1.9.0-rc4 is a prerelease.
 
 GitHub's automatic Source code ZIP/TAR contains the public documentation and

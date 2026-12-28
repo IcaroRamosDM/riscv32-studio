@@ -11,3 +11,5 @@ Escolha o portátil ou o DEB para Ubuntu 26.04, x86-64, glibc 2.43 ou superior. 
 A interface principal oferece português brasileiro e inglês. O guia de estudos também tem lições em espanhol.
 
 [Linux 1.9.0-rc4](https://github.com/IcaroRamosDM/riscv32-studio/releases/tag/v1.9.0-rc4) · [Guia de uso](HOW_TO_USE.pt-BR.md) · [LICENSE](LICENSE.md)
+
+Para Windows, use o [instalador ou portátil da versão 1.0.0](https://github.com/IcaroRamosDM/riscv32-studio/releases/tag/v1.0.0).
