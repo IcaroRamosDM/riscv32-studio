@@ -1,5 +1,24 @@
 # RISC-V Studio — User manual
 
+[Português](HOW_TO_USE.pt-BR.md) · [Español](HOW_TO_USE.es.md)
+
+## Trace the first branch
+
+Open an editable C or Assembly example. Choose **Build & load**, then
+**Flowchart** or **Help → Program flowchart**. Find a branch that returns to a
+previous instruction. Step through it and compare the program counter with the
+two paths. Build again after editing to refresh the loaded program.
+
+To explore diagnostics, remove a semicolon from a call in a copy of a C example.
+Build, open **Build log** and inspect the first diagnostic. A parser may notice
+a missing semicolon on the following line. Restore the semicolon and rebuild
+before running. **Alt+F** formats editable C code. It does not repair syntax errors.
+
+Switch between **Focus on code** and **Show panels** to recover the layout.
+Use the **Terminal** tab or **Ctrl+Alt+J**. The new colors are on by default.
+Turn off **View → Identity colors** to compare the previous theme for this session.
+
+
 The advanced C17/Assembly workspace opens by default. Start with
 **Learn by doing** above the editor, or **Help > Tutorials and examples**.
 Use [the practical guide](docs/ADVANCED_GUIDE.md), also available
@@ -39,10 +58,9 @@ The configuration dialog explains the relevant controls for the selected profile
 
 ## 1. Install and open
 
-### Linux 1.9.0-rc3
+### Linux 1.9.0-rc4
 
-Download the DEB or portable archive from the
-[1.9.0-rc3 prerelease](https://github.com/IcaroRamosDM/riscv32-studio/releases/tag/v1.9.0-rc3).
+Choose the DEB installer or portable archive from the RC4 delivery.
 This package targets **Ubuntu 26.04 x86-64 with glibc 2.43 or newer** and a
 working graphical desktop. Qt, Python, RISC-V compilers and GDB are bundled.
 Debian 12/13 and Ubuntu 24.04 do not meet this package's glibc requirement.
@@ -50,11 +68,11 @@ Debian 12/13 and Ubuntu 24.04 do not meet this package's glibc requirement.
 For the DEB, use Ubuntu's package installer or run in the download directory:
 
 ```sh
-sudo apt install ./RISC-V-Studio-1.9.0-rc3-Linux-amd64.deb
+sudo apt install ./RISC-V-Studio-1.9.0-rc4-Linux-amd64.deb
 ```
 
 Open **RISC-V Studio** from application search, or run
-`/opt/riscv32-studio/RISC-V-Studio`. Verify **1.9.0-rc3** in **About**.
+`/opt/riscv32-studio/RISC-V-Studio`. Verify **1.9.0-rc4** in **About**.
 To remove the installed package, use `sudo apt remove riscv32-studio`.
 Keep personal source files and projects outside the application folder.
 

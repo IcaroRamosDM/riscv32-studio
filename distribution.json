@@ -11,6 +11,20 @@
   ],
   "releases": [
     {
+      "tag": "v1.9.0-rc4",
+      "prerelease": true,
+      "assets": [
+        "SHA256SUMS.txt",
+        "LEIA-ME.txt",
+        "SOURCE_AVAILABILITY.md",
+        "LICENSE.txt",
+        "NOTAS_DA_VERSAO.md",
+        "RISC-V-Studio-1.9.0-rc4-Linux-amd64.deb",
+        "RISC-V-Studio-1.9.0-rc4-Linux-x86_64-portable.tar.gz",
+        "RISC-V-Studio-1.9.0-rc4-Third-Party-Sources.tar.gz"
+      ]
+    },
+    {
       "tag": "v1.9.0-rc3",
       "prerelease": true,
       "assets": [

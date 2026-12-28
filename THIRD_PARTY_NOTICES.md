@@ -1,6 +1,6 @@
 # Third-party notices
 
-RISC-V Studio 1.9.0-rc3 bundles independently licensed Qt 6.4.2,
+RISC-V Studio 1.9.0-rc4 bundles independently licensed Qt 6.4.2,
 CPython 3.14, GCC 16.2, LLVM/Clang 21.1.8, GNU binutils 2.47, GDB 17.1,
 the pinned architectural model, guest libraries and native dependencies.
 Their inclusion does not imply upstream endorsement or certification.
@@ -20,7 +20,7 @@ toolchain provenance records the corresponding build configuration and patches.
 - Native libraries and fonts retain their individual distribution copyright
   and license records. They are not all covered by one common license.
 
-[Matching dependency sources](https://github.com/IcaroRamosDM/riscv32-studio/releases/download/v1.9.0-rc3/RISC-V-Studio-1.9.0-rc3-Third-Party-Sources.tar.gz) accompany this
+[Matching dependency sources](https://github.com/IcaroRamosDM/riscv32-studio/releases/download/v1.9.0-rc4/RISC-V-Studio-1.9.0-rc4-Third-Party-Sources.tar.gz) accompany this
 release. See [source availability and replacement information](SOURCE_AVAILABILITY.md).
 Source payloads are checked against source-package descriptors and inventories.
 Studio's closed-source application license does not limit rights granted by

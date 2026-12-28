@@ -4,6 +4,8 @@
 
 # RISC-V Studio
 
+**English** · [Português](README.pt-BR.md) · [Español](README.es.md)
+
 Write C or Assembly and inspect a RISC-V program instruction by instruction.
 Follow source mappings, registers, memory, variables and execution history.
 The current Linux candidate adds an advanced RV32/RV64 workspace, interactive
@@ -20,21 +22,28 @@ GitHub’s **Source code** archives contain the documentation and examples. Down
 
 | Version | Platform and status | Downloads |
 | --- | --- | --- |
-| **1.9.0-rc3** | **Linux prerelease**, Ubuntu 26.04 x86-64 / glibc >= 2.43 | [DEB installer](https://github.com/IcaroRamosDM/riscv32-studio/releases/download/v1.9.0-rc3/RISC-V-Studio-1.9.0-rc3-Linux-amd64.deb) · [Portable TAR](https://github.com/IcaroRamosDM/riscv32-studio/releases/download/v1.9.0-rc3/RISC-V-Studio-1.9.0-rc3-Linux-x86_64-portable.tar.gz) |
+| **1.9.0-rc4** | **Linux prerelease**, Ubuntu 26.04 x86-64 / glibc >= 2.43 | [DEB installer](https://github.com/IcaroRamosDM/riscv32-studio/releases/download/v1.9.0-rc4/RISC-V-Studio-1.9.0-rc4-Linux-amd64.deb) · [Portable TAR](https://github.com/IcaroRamosDM/riscv32-studio/releases/download/v1.9.0-rc4/RISC-V-Studio-1.9.0-rc4-Linux-x86_64-portable.tar.gz) |
 | **1.0.0** | Previous stable release, Windows and Linux | [Keep using or download 1.0.0](https://github.com/IcaroRamosDM/riscv32-studio/releases/tag/v1.0.0) |
 
-[Latest candidate and release notes](https://github.com/IcaroRamosDM/riscv32-studio/releases/tag/v1.9.0-rc3) ·
+[Latest candidate and release notes](https://github.com/IcaroRamosDM/riscv32-studio/releases/tag/v1.9.0-rc4) ·
 [All releases](https://github.com/IcaroRamosDM/riscv32-studio/releases) ·
-[Candidate SHA-256 checksums](https://github.com/IcaroRamosDM/riscv32-studio/releases/download/v1.9.0-rc3/SHA256SUMS.txt) ·
-[Instruções em português](docs/releases/1.9.0-rc3.md)
+[Candidate SHA-256 checksums](https://github.com/IcaroRamosDM/riscv32-studio/releases/download/v1.9.0-rc4/SHA256SUMS.txt) ·
+[Instruções em português](docs/releases/1.9.0-rc4.md)
 
-The Debian package version is `1.9.0~rc3`. This candidate includes the following fixes.
+## Follow a branch
 
-- Interpret compressed instructions using the selected RV32 or RV64 profile.
-- Keep source stepping consistent after switching harts and rewinding history.
-- Check project names, path collisions, text and size before replacing saved files.
-- Keep restored source files out of temporary directories and protect drafts while
-  opening a project. Leave the running program alone on empty input without a newline.
+![A loop in main.c with its jump, conditional branch and machine instruction](assets/program-flow.png)
+
+After **Build & load**, open **Flowchart**. Start at the highlighted jump
+and follow its target. Select a conditional branch and compare the two
+paths with the registers as you step. [Try it with a C example](HOW_TO_USE.md).
+
+**Build log** highlights the first diagnostic and its source location.
+Use **Alt+F** to format an editable C file. Switch from **Focus on code**
+to **Show panels** to restore the workspace. Find the processor lessons in
+**Help** and the classic color option under **View**.
+
+The Debian package version is `1.9.0~rc4`.
 
 The Linux candidate includes Qt, Python, RISC-V compilers, GDB, guest
 libraries, examples and offline help. It requires a graphical desktop.
@@ -46,7 +55,7 @@ For Windows, use the installer or portable package from version 1.0.0.
 For the DEB, open it with Ubuntu's package installer or run:
 
 ```sh
-sudo apt install ./RISC-V-Studio-1.9.0-rc3-Linux-amd64.deb
+sudo apt install ./RISC-V-Studio-1.9.0-rc4-Linux-amd64.deb
 ```
 
 Open **RISC-V Studio** from application search. Its installed executable is
@@ -96,14 +105,14 @@ compiler and Make.
 - [Advanced workspace](docs/ADVANCED_GUIDE.md)
 - [Terminal and panels](docs/TERMINAL_AND_WORKSPACE.md)
 - [C standard library](docs/C_STANDARD_LIBRARY.md)
-- [Linux release notes](docs/releases/1.9.0-rc3.md)
+- [Linux release notes](docs/releases/1.9.0-rc4.md)
 
 The 1.0.0 release retains its
 [original documentation](https://github.com/IcaroRamosDM/riscv32-studio/tree/v1.0.0).
 
 ## Dependency sources and licenses
 
-[Download the matching dependency sources](https://github.com/IcaroRamosDM/riscv32-studio/releases/download/v1.9.0-rc3/RISC-V-Studio-1.9.0-rc3-Third-Party-Sources.tar.gz).
+[Download the matching dependency sources](https://github.com/IcaroRamosDM/riscv32-studio/releases/download/v1.9.0-rc4/RISC-V-Studio-1.9.0-rc4-Third-Party-Sources.tar.gz).
 These are not needed to run Studio. They include pinned upstream archives,
 local patches/build helpers and the exact Ubuntu native source packages.
 [Source availability](SOURCE_AVAILABILITY.md) and
