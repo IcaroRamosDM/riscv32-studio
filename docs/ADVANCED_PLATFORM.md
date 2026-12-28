@@ -1,81 +1,87 @@
-# Plataforma do workspace avançado
+# Advanced workspace platform
 
-Abra **Arquivo > Workspace RISC-V avançado...**, ou execute o launcher com
-`--advanced`. Este workspace usa o modelo Spike isolado; o workspace clássico
-continua disponível e conserva seus projetos e biblioteca anteriores.
+Studio opens the advanced workspace by default. You can also start the
+launcher with `--advanced`. This workspace runs an isolated Spike model.
+The classic workspace retains its own projects and library.
 
-No painel de registradores, escolha o hart a inspecionar e o escalonamento:
-**Todos os harts** alterna entre os núcleos; **Somente o hart selecionado**
-executa apenas esse núcleo. Passo avança o hart inspecionado. Voltar e Replay
-seguem o histórico global, incluindo RAM, entrada/saída e periféricos.
-A preferência de escalonamento também é salva nos projetos.
+## Inspect a hart and its devices
 
-Use **Exibir > Painéis** para abrir Terminal, Display, UART ou Periféricos.
-Todos usam os controles compactos de desacoplamento e fechamento. Restaurar
-layout padrão e Desfazer restauração continuam disponíveis. O display aparece
-quando o programa configura seu framebuffer; texto e bitmap usam `<rv_display.h>`.
+In **Registers**, choose the hardware thread (hart) to inspect. **All harts**
+alternates between cores. To run just one, limit scheduling to the selected
+hart. **Step** advances the inspected hart. **Back** and **Replay next**
+follow global history, including RAM, I/O and peripherals. The project stores
+the scheduling preference.
 
-O Terminal recebe `printf`/`puts` e oferece entrada para `scanf`/`getchar`, EOF,
-limpeza reversível e exportação da saída retida. A UART de `<rv_uart.h>` é um
-periférico separado: configure-a no código, pause, enfileire bytes no painel e
-execute para transmitir os quadros. É possível usar hexadecimal e injetar erros
-de paridade ou stop. FIFOs, linhas e contadores acompanham o histórico.
+Use **View → Panels** to open **Terminal**, **Display**, **UART** or
+**Peripherals**. Each panel has detach and close controls. You can restore
+the default layout and undo that change. The display appears when the
+program configures a framebuffer. Use `<rv_display.h>` for text and bitmaps.
 
-`<rv_peripherals.h>` oferece PWM, ADC, SPI, I2C e interrupções de conclusão.
-O painel mostra os registradores e permite editar os graváveis enquanto pausado.
-Botões virtuais são uma máscara de 32 bits; LEDs são mostrados em hexadecimal.
-Os dispositivos são modelos educacionais determinísticos, não medições de hardware.
+**Terminal** receives `printf` and `puts` output, accepts input for `scanf`
+and `getchar`, and supports EOF, reversible clearing and export of retained
+output. **UART** is a separate device. Configure it with `<rv_uart.h>`, pause,
+queue bytes in the panel and resume to transmit frames. You can enter hex
+bytes and inject parity or stop-bit errors. The FIFOs, line levels and counters
+follow execution history.
 
-## C em vários harts
+`<rv_peripherals.h>` provides PWM, ADC, SPI, I²C and completion interrupts.
+The panel displays registers. You can edit writable registers while paused.
+A 32-bit mask represents virtual buttons, and the LEDs appear in hexadecimal.
+These deterministic teaching models simulate device behavior. Actual hardware
+measurements require a physical device.
 
-Escolha o modelo de execução antes de compilar:
+## Running C on multiple harts
 
-- **C17 hosted threads** chama `main(argc, argv)` uma vez. Os demais harts
-  executam funções criadas por `thrd_create`. Há criação/join/detach, mutexes,
-  condições, `call_once`, sleep/yield, TSS e reinicialização de TLS/fenv na
-  reutilização de um hart. Até quatro threads executam simultaneamente, uma por
-  hart; sem hart livre, a criação retorna `thrd_nomem`.
-- **Parallel main on each hart** preserva `main(hart, count)` nos projetos
-  paralelos anteriores. Retornar de main ou chamar `rv_hart_exit` conclui um
-  hart; `exit`/`_Exit` concluem o processo. Com um hart, o startup usa
-  `argc=1`, `argv[0]="program"`.
+Choose the execution model before building.
 
-A escolha fica salva no projeto. Pilha e ELF TLS são particulares de cada hart.
-O modo hosted oferece as25 APIs de threads.h e o modelo paralelo continua sendo
-uma extensão própria. Veja [Runtime C17](ADVANCED_C17_RUNTIME.md) para limites,
-Terminal, atomics e contratos de finalização do processo.
+- **C17 hosted threads** calls `main(argc, argv)` once. Other harts run
+  functions started with `thrd_create`. The runtime supports thread creation,
+  join, detach, mutexes, condition variables, `call_once`, sleep, yield and
+  thread-specific storage. Reusing a hart resets TLS and the floating-point
+  environment. Up to four threads can run concurrently, one per hart.
+  With no free hart, creation returns `thrd_nomem`.
+- **Parallel main on each hart** retains `main(hart, count)` for earlier
+  parallel projects. Returning from `main` or calling `rv_hart_exit` ends one
+  hart. `exit` and `_Exit` terminate the process. For a single hart, startup
+  uses `argc=1` and `argv[0]="program"`.
 
-A libc25 usa TLS para errno/estado, locks recursivos por FILE e proteção breve
-para a lista de streams. `fflush(NULL)` libera a proteção da lista durante
-callbacks e não mantém ponteiros sem posse para FILEs que podem ser fechados.
-Por isso, scanf bloqueado em stdin não impede outra thread de escrever stdout.
-O IO em blocos preserva posicionamento de append também no fwrite direto.
+The project stores this choice. Each hart has its own stack and ELF TLS.
+Hosted mode provides all 25 `threads.h` APIs. Parallel mode is a Studio
+extension. See the [C17 runtime](ADVANCED_C17_RUNTIME.md) for terminal
+behavior, atomics, process termination and other limits.
 
-A plataforma5 oferece atomics escalares e genéricos em I/E sem A, por serviços
-indivisíveis do modelo, sem inventar A no perfil escolhido. A plataforma6 oferece
-esperas cooperativas por palavras, prazo virtual ou interrupção. Harts aguardando
-não executam busy-wait; o avanço virtual de prazo faz parte do histórico.
-**Execução > Acordar hart selecionado** permite interromper uma espera depurando.
+## Shared resources
 
-**Exibir > Painéis > Arquivos do programa** mostra arquivos da RAM do convidado,
-com prévia de texto/hex e exportação binária completa. Dados aparecem após flush
-ou fechamento; arquivos abertos e removidos também ficam identificados. Isso
-não abre arquivos do sistema operacional do notebook.
+The libc25 runtime uses TLS for `errno` and library state, recursive locks
+per `FILE` and a short-lived lock on the stream list. `fflush(NULL)` releases
+the list lock during callbacks and avoids holding unowned pointers to files
+that might close. A blocked `scanf` on stdin therefore lets another thread
+write to stdout. Block I/O preserves append positioning even for direct `fwrite`.
 
-O relógio C avançado lê o contador de 64 bits sem estado de rollover compartilhado.
-Seu tempo é virtual: época UTC 2000-01-01 e um microssegundo por passo do modelo;
-não é o relógio de parede nem uma medida de desempenho de hardware.
+Platform revision 5 implements scalar and generic atomics on I/E profiles
+without A through indivisible model services. The selected ISA stays unchanged.
+Revision 6 adds cooperative waits on words, virtual deadlines or interrupts.
+A waiting hart yields execution and history records virtual deadline advances.
+Use the wake command in the execution menu to interrupt a wait while debugging.
 
-## Compatibilidade de projetos e SDKs
+**View → Panels → Program files** shows files in guest RAM. Preview text or
+hex bytes and export the complete binary. Data appears after a flush or close.
+The panel also identifies files that remain open after removal. It has no
+access to host operating system files.
 
-A revisão de plataforma fica no projeto. Arquivos anteriores mantêm sua semântica;
-a revisão4 também compacta steps escalonados com máscara de harts elegíveis.
-Assim mais de um milhão de alternâncias não precisa de um registro por instrução.
-Os limites de RAM, payload e eventos continuam aplicados; a reexecução reconstrói
-cada passo e verifica RAM, registradores, dispositivos e futuro retido.
+The advanced C clock reads a 64-bit counter without shared rollover state.
+Virtual time starts at 2000-01-01 UTC and advances one microsecond per model
+step. It is independent of wall time and hardware performance.
 
-Para validar um SDK privado sem substituí-lo, o workspace aceita a variável
-`RV32_STUDIO_RUNTIME_ROOT` com a raiz que contém runtime/. O compilador verifica
-os manifests e registra a raiz no build; o projeto portátil preserva os inputs
-do usuário e reconstrói com o SDK selecionado, sem reintroduzir cópias de arquivos
-internos da instalação antiga.
+## Project and SDK compatibility
+
+Each project records the platform revision. Older projects retain their
+semantics. Revision 4 compresses scheduled steps using a mask of eligible harts,
+so a million switches can fit without one record per instruction. RAM,
+payload and event limits still apply. Replay reconstructs each step and checks
+RAM, registers, devices and the retained future.
+
+To validate a separate SDK, set `RV32_STUDIO_RUNTIME_ROOT` to the directory
+containing `runtime/`. The compiler checks the manifests and records the root
+in the build. Portable projects preserve user inputs and rebuild with the
+selected SDK without copying internal files from an earlier installation.

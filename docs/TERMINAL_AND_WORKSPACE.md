@@ -1,181 +1,179 @@
-# Terminal, painéis e ferramentas de investigação
+# Terminal, panels and debugging tools
 
-## Hello World e entrada interativa
+## Hello World and interactive input
 
-1. Abra **Arquivo > Novo projeto a partir de modelo > Hello World e entrada
-   interativa**.
-2. Use **Compilar e carregar** e depois **Executar** (F5).
-3. Veja a saída em **Terminal**, na parte inferior da interface. O botão
-   **Terminal** da barra ou **Exibir > Terminal** (Ctrl+Alt+J) abre esse painel.
-4. Digite seu nome no campo inferior e pressione Enter. Depois digite um inteiro
-   e pressione Enter novamente. A opção **Adicionar nova linha** vem marcada.
-5. Abra **Exibir > Display gráfico** (Ctrl+Alt+D) para ver a saudação na tela
-   virtual. Essa tela também aparece na bancada virtual.
+1. In the advanced workspace, choose **Help → Tutorials and examples** and
+   open the editable input example. In the classic workspace, create a project
+   from the **Hello World and interactive input** template under **File**.
+2. Select **Build & load** and then **Run** (**F5**).
+3. Read the output in the **Terminal** tab at the bottom. Press **Ctrl+Alt+J**
+   to reopen it.
+4. Enter your name in the bottom field and press **Enter**. Enter an integer
+   and press **Enter** again. The terminal appends a newline by default.
+5. In the classic template, open the graphical display from **View** with
+   **Ctrl+Alt+D** to see the greeting. It also appears on the virtual bench.
 
-O **Registro de compilação** contém mensagens do compilador. A saída de
-`printf`, `puts` e `putchar` aparece no **Terminal**. O display gráfico tem
-buffer próprio na RAM; `printf` não desenha automaticamente nessa tela.
-Use `<rv_display.h>` para configurar um display de texto ou bitmap monocromático.
-Não há janelas gráficas arbitrárias de bibliotecas do sistema operacional.
+**Build log** contains compiler diagnostics. **Terminal** displays output
+from `printf`, `puts` and `putchar`. The graphical display has its own buffer
+in RAM. Use `<rv_display.h>` to configure text or a monochrome bitmap.
+Writing to stdout leaves that buffer unchanged. Guest programs cannot open
+arbitrary windows through host graphics libraries.
 
-Exemplo mínimo:
+### A minimal C example
 
 ```c
 #include <stdio.h>
 
 int main(void)
 {
-    int numero = 0;
+    int number = 0;
+
     puts("Hello World!");
-    printf("Digite um inteiro: ");
-    if (scanf("%d", &numero) == 1)
-        printf("Recebido: %d\n", numero);
+    printf("Enter an integer: ");
+    fflush(stdout);
+    if (scanf("%d", &number) == 1) {
+        printf("Received: %d\n", number);
+    }
     return 0;
 }
 ```
 
-Quando a fila acaba, `getchar` e `scanf` aguardam sem executar uma tentativa,
-alterar histórico, avançar relógios ou consumir o limite de execução. O Terminal
-é aberto e seu campo recebe foco. Uma execução iniciada com Executar continua
-ao enviar a entrada; um Passo apenas recebe os dados para o próximo passo.
-**Pausar** cancela essa continuação automática. Em vários harts, a espera do
-hart selecionado pausa a execução conjunta até receber entrada.
+### Waiting for input
 
-Entradas são bytes UTF-8. O display de texto usa caracteres Latin-1 por célula.
-Back/Replay restaura consumo de entrada, saída e o caractere de antecipação de
-`scanf`. Reiniciar reutiliza a entrada gravada. Com histórico desativado, o
-Terminal continua funcionando, sem reversão de suas alterações.
+When the queue is empty, blocking input in the classic workspace waits without
+attempting another instruction, changing history, advancing clocks or consuming
+the execution budget. Studio opens the terminal and focuses its input field.
+If **Run** started execution, submitting input resumes it. After **Step**, input
+is queued for the next step. **Pause** cancels automatic continuation. In the
+classic multi-hart model, a wait on the selected hart pauses joint execution.
+See the [advanced runtime](ADVANCED_C17_RUNTIME.md) for hosted threads.
 
-A versão 1.7 usa a [biblioteca padrão C17](C_STANDARD_LIBRARY.md), incluindo
-formatação completa de printf/scanf, ponto flutuante, FILE, arquivos em RAM,
-memória dinâmica, strings, Unicode, matemática real e complexa. O modelo
-**Biblioteca padrão C17** demonstra essas famílias. **Exibir > Arquivos do
-programa** (Ctrl+Alt+F) mostra os arquivos e permite exportá-los.
+Input consists of UTF-8 bytes. Each text display cell holds one Latin-1
+character. **Back** and **Replay** restore input consumption, output and the
+lookahead character from `scanf`. **Reset** reuses recorded input. With
+history disabled, the terminal still works without reversible edits.
 
-Use **EOF** ou **Ctrl+D** dentro do Terminal para terminar a entrada. O texto
-pendente no campo é enviado antes do EOF. `clearerr(stdin)` permite retomar a
-leitura. Use largura em `%s`: `char nome[32]; scanf("%31s", nome);`.
-Para validar conversões fora da faixa, use `fgets` com `strtol`/`strtod`, endptr
-e errno; a biblioteca padrão não mantém a antiga regra especial de overflow do
-SDK mínimo. `rv_getchar` continua não bloqueante, retornando -1 sem dados.
+Version 1.7 introduced the [C17 standard library](C_STANDARD_LIBRARY.md),
+including formatted I/O, floating point, `FILE`, RAM files, dynamic memory,
+strings, Unicode and real and complex math. The **C17 standard library**
+template demonstrates these features. Open **Program files** with
+**Ctrl+Alt+F** in the classic workspace to inspect and export files.
 
-O ambiente didático usa ECALL `0x102` para a leitura bloqueante. Firmware usa
-uma leitura de palavra em `0xffff00a0`; a leitura não bloqueante antiga continua
-em `0xffff000c`. Uma interrupção habilitada pendente tem prioridade sobre a
-espera. No C executável exportado, o estado chama-se `waiting-input`; o runner
-aceita `--input arquivo.txt`. A API pode acrescentar dados e retomar `studio_run`.
+Use **EOF** or **Ctrl+D** in the terminal to end input. Pending text goes
+first. Call `clearerr(stdin)` to resume reading. Bound string input, for
+example with `char name[32]; scanf("%31s", name);`. To check ranges, use
+`fgets` with `strtol` or `strtod` and inspect `endptr` and `errno`. Standard
+formatted input does not retain the minimal SDK's special overflow handling.
+The nonblocking `rv_getchar` returns -1 when no input is available.
 
-## Painéis móveis e janelas separadas
+Teaching mode uses ECALL `0x102` for blocking input. Firmware uses a word
+read at `0xffff00a0`. The earlier nonblocking read remains at `0xffff000c`.
+An enabled pending interrupt takes priority over waiting. Exported executable
+C reports `waiting-input`. Its runner accepts `--input file.txt`. The API
+can append input and resume `studio_run`.
 
-Cada setor principal e auxiliar possui uma barra com **…**, **↗** e **×**.
-Esses controles são discretos (18–24 pixels lógicos) e respeitam a escala da tela.
-Arraste a barra para rearranjar e acoplar painéis ou use **↗** para desafixar.
-A janela solta pode ir para outro monitor. **…** oferece desafixar e fechar;
-**×** fecha o painel. **Exibir** lista os painéis com marcação de visibilidade.
-Fechar um painel preserva seu conteúdo e o estado do programa.
+## Moving and detaching panels
 
-Posição, tamanho, agrupamentos em abas, visibilidade e janelas soltas são salvos
-no projeto e nas preferências. Os modos Essencial e Completo preservam suas
-disposições separadamente. O layout compacto agrupa os cinco setores principais
-e o Terminal acoplado em abas, dando mais espaço a cada um. O botão Terminal
-continua abrindo a entrada diretamente. Se um monitor desaparecer, a restauração
-reposiciona janelas que ficaram
-fora das telas disponíveis. Preferências antigas migram para o novo layout.
+Main and auxiliary panels have **…**, **↗** and **×** controls. They take
+18–24 logical pixels and follow display scaling. Drag the title bar to move
+or dock a panel. Use **↗** to detach it and move it to another monitor.
+**…** offers detach and close. **×** closes the panel while preserving its
+contents and program state. **View** shows which panels are visible.
 
-## Origem de valores
+Projects and preferences store position, size, tab groups, visibility and
+detached windows. The classic Essential and Complete modes keep independent
+layouts. Compact mode groups the five main areas and docked terminal into
+tabs. **Ctrl+Alt+J** opens the input field directly. When a monitor disappears,
+layout restoration brings off-screen windows back to the available displays.
+Older preferences migrate to the current layout.
 
-Selecione um registrador, uma região escalar de memória ou uma variável e use
-**Explicar origem do valor...** no botão ou menu de contexto. A árvore mostra a
-última escrita registrada e os operandos usados, seguindo dependências anteriores.
-Escritas parciais na RAM são examinadas byte a byte; escritas de outros harts
-também aparecem. Edições manuais, entradas e leituras de dispositivos são limites
-identificados. **Salvar origem em JSON** conserva o relatório.
+## Tracing a value to its source
 
-A análise não modifica a máquina. Examina apenas o histórico retido e aplicado,
-até o cursor atual. Estado inicial, eventos descartados, valores sem registro,
-operações vetoriais e limites de busca são explicitamente incompletos. Não
-reconstrói dependências de controle nem prova a causa lógica de todo o programa.
-Há limites de nós, profundidade e eventos examinados. Variáveis compostas,
-calculadas ou eliminadas pela otimização não recebem uma origem inventada.
+Select a register, a scalar memory region or a variable, then use the value
+origin command on the panel or context menu. The tree shows the latest
+recorded write and follows its operands through earlier dependencies.
+The analysis checks partial RAM writes byte by byte and includes writes
+from other harts. It marks manual edits, input and device reads as boundaries.
+Save the report as JSON to keep a copy.
 
-## Primeira divergência entre compilações
+The analysis leaves the machine unchanged. It covers only retained events
+already applied through the current cursor. Initial state, discarded events,
+unrecorded values, vector operations and search limits can leave gaps. The
+report marks these explicitly. It cannot reconstruct control dependencies or
+establish program-wide causality. Node count, depth and event scans are bounded.
+Composite, computed or optimized-out variables may have no traceable origin.
 
-Na janela de comparação, pause ambas as máquinas e escolha **Comparação >
-Encontrar primeira divergência...**. Reinicie ambas antes para buscar desde o
-começo. A busca usa cópias isoladas dos estados pausados e mantém os originais.
+## Finding the first difference between builds
 
-- **Bytes de saída do Terminal:** compara o primeiro byte, o segundo e assim
-  por diante, mesmo que as versões executem quantidades diferentes de instruções.
-- **Marcador semântico:** use uma expressão escalar, por exemplo uma variável
-  global `volatile unsigned etapa`, incrementada depois de cada operação
-  significativa. Os próximos valores devem coincidir e crescer estritamente.
+Pause both machines in the comparison window. Reset both first to search from
+the beginning. Choose **Comparison → Find first divergence**. The search
+runs on isolated copies of the paused states and preserves the originals.
 
-As observações selecionadas podem incluir expressões, `$stdout`, `$exit`,
-`$display`, `$leds`, `$buttons`, `$uart` e `$peripherals`. Sem seleção explícita,
-a busca usa saída e código de saída; `$exit` só é comparado após ambas terminarem.
-Contagens de instruções nunca são usadas para alinhar programas otimizados.
+- **Terminal bytes** — Compare the first byte, then the second, and so on,
+  even if the builds execute different instruction counts.
+- **Semantic marker** — Choose a scalar expression such as a global
+  `volatile unsigned stage`, incremented after each meaningful operation.
+  Successive values must match across both builds and strictly increase.
 
-O relatório localiza o primeiro ponto com diferença nas observações escolhidas,
-com PC, núcleo, arquivo/linha disponíveis e tentativas de cada lado. Ele é salvo
-com a comparação e no relatório JSON. **Pausar ambas** cancela a busca.
-Falta de entrada, observação indisponível, marcador ambíguo, exceção ou limites
-atingidos produzem resultado inconclusivo. Ausência de diferença vale somente
-para as observações e pontos comparados; não prova equivalência dos programas.
+Observations can include expressions, `$stdout`, `$exit`, `$display`, `$leds`,
+`$buttons`, `$uart` and `$peripherals`. The default comparison uses output
+and exit status. It compares `$exit` only after both programs finish.
+Instruction counts never align optimized builds.
 
-## Bancada virtual
+The report identifies the first observed difference, with the PC, hart,
+available file and line, and attempts on each side. The comparison and JSON
+report retain the result. **Pause both** cancels the search. Missing input,
+unavailable observations, ambiguous markers, exceptions or exhausted limits
+produce an inconclusive result. A match applies only to the selected observations
+and checkpoints. It cannot establish full program equivalence.
 
-Abra **Exibir > Bancada virtual**. Use **Adicionar componente...** para conectar
-um componente a um canal/registrador. Arraste os cartões pela alça **⠿**;
-o menu **…** permite renomear, mover por coordenadas ou remover. A configuração
-fica no projeto e nas preferências. **Restaurar disposição** refaz os cartões
-padrão e não reinicia os dispositivos.
+## Virtual bench
 
-| Componente | Conexão |
-|---|---|
-| LED | Bit 0–7 da saída GPIO |
-| Botão | Bit 0–7 da entrada GPIO; manter ou pressionar temporariamente |
-| Potenciômetro ADC | Entrada 0–3, nível inteiro 0–4095 |
-| Indicador PWM | Duty, período e nível do canal PWM |
-| Sensor SPI | Byte de resposta do alvo virtual |
-| Sensor I²C | Um dos 16 registradores de um byte do alvo |
-| Display | Buffer de texto/bitmap configurado pelo programa na RAM |
+Open **View → Virtual bench**. Use **Add component** to connect a component
+to a channel or register. Drag cards by the **⠿** handle. The **…** menu
+lets you rename, position by coordinates or remove a card. Projects and
+preferences store the configuration. Restoring the layout rebuilds the
+default cards without resetting devices.
 
-Confirme campos numéricos com Enter ou ao sair do campo; o potenciômetro também
-aceita arraste ou teclas. As alterações são eventos de histórico: Voltar desfaz,
-Repetir restaura. Transferências ocupadas podem rejeitar mudanças no alvo.
-São até 32 cartões com conexões válidas; não se trata de um simulador elétrico
-de fios, tensão, ruído ou dispositivos comerciais.
+| Component | Connection |
+| --- | --- |
+| LED | GPIO output bit 0–7 |
+| Button | GPIO input bit 0–7, held or momentary |
+| ADC potentiometer | Input 0–3, integer level 0–4095 |
+| PWM indicator | Duty cycle, period and channel level |
+| SPI sensor | Virtual target response byte |
+| I²C sensor | One of the target's 16 one-byte registers |
+| Display | Program-configured text or bitmap buffer in RAM |
 
-## Interrupções dos periféricos
+Press **Enter** or leave a numeric field to confirm. The potentiometer also
+accepts dragging and keyboard input. Changes enter history. **Back** undoes
+them and **Replay** restores them. A busy transfer can reject target edits.
+The bench supports up to 32 cards with valid connections. Electrical wiring,
+voltages, noise and commercial device behavior are outside the model.
 
-Abra o modelo **Interrupções de ADC, SPI e I2C**. Ele configura um tratador
-M-mode e recebe quatro conclusões, incluindo uma transação I²C com NACK.
-O painel **Terminal > PWM / ADC / SPI / I2C > IRQs de conclusão** mostra máscaras,
-sinais pendentes e núcleo de destino. Os detalhes e o mapa estão em PERIPHERALS.md.
+## Peripheral interrupts
 
-Conclusões ficam pendentes mesmo quando mascaradas. O SDK oferece
-`rv_peripheral_irq_enable`, `rv_peripheral_irq_pending`, `rv_peripheral_irq_ack`
-e `rv_peripheral_irq_route`. Firmware entrega a combinação habilitada como
-interrupção externa MEIP, causa 11; o tratador deve confirmar os sinais e o
-programa deve configurar `mtvec`, `mie.MEIE` e `mstatus.MIE`. No ambiente didático
-é possível consultar os sinais, sem entrega de traps de firmware.
+The **ADC, SPI and I2C interrupts** template configures an M-mode handler
+and receives four completions, including an I²C NACK. The **Completion IRQs**
+tab in the peripherals panel shows masks, pending flags and the destination
+hart. See the [register map](PERIPHERALS.md#sdk-and-register-map).
 
-## Restaurar a organização da interface (1.8)
+Masked events remain pending. The SDK exposes `rv_peripheral_irq_enable`,
+`rv_peripheral_irq_pending`, `rv_peripheral_irq_ack` and `rv_peripheral_irq_route`.
+Firmware receives the enabled combination as an external MEIP interrupt,
+cause 11. Configure `mtvec`, `mie.MEIE` and `mstatus.MIE`, and acknowledge
+the flags in the handler. Teaching mode exposes the flags without firmware traps.
 
-**Exibir > Restaurar layout padrão** reacopla os painéis e restaura a posição
-e a visibilidade padrão do modo atual. No modo Essencial, mantém as abas e as
-configurações recolhidas; no modo Completo, adapta a disposição ao tamanho da
-janela. O programa, o texto em edição, a RAM e o histórico são preservados.
-**Exibir > Desfazer restauração do layout** recupera a disposição imediatamente
-anterior. A opção de desfazer vale para o modo atual e é encerrada ao trocar
-de modo. A organização restaurada é salva nas preferências desse modo.
+## Restoring the workspace
 
-**Exibir > Painéis** e **Exibir > Barras de ferramentas** reabrem elementos
-fechados ou ocultos. O botão ↗ desacopla um painel; ↙ o acopla novamente.
-As janelas desacopladas seguem a ordem normal de ativação e são minimizadas
-junto com a janela principal. Menus e confirmações podem receber foco e ficar
-à frente delas.
+**View → Restore default layout** docks panels and restores default positions
+and visibility for the current mode. In Essential mode, tabs and collapsed
+settings remain. Complete mode adapts to window size. The loaded program,
+editor text, RAM and execution history stay intact. Undo the layout reset
+under **View** to recover the immediately preceding layout. Switching modes
+ends this undo option. The restored layout becomes the preference for that mode.
 
-Em **Arquivos do programa**, a tabela mantém a seleção quando os arquivos não
-mudaram. Durante a execução, é preciso pausar para atualizar ou exportar.
-Ao pausar, editar a RAM ou usar Voltar/Repetir, os bytes são lidos novamente.
+**View → Panels** and **View → Toolbars** reopen closed or hidden elements.
+**↗** detaches a panel and **↙** docks it again. Detached windows follow normal
+activation order and minimize with the main window. Menus and confirmation
+dialogs can receive focus in front of them.

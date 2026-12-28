@@ -102,7 +102,7 @@ The teaching ECALLs are `0x130` configure (`a0=ticks`, `a1=parity`, `a2=stops`,
 clear errors. Results are in `a0`, with `UINT32_MAX` representing -1. The batch
 JSON report includes UART configuration, lines, frame/error counters and RX bytes.
 
-## PWM, ADC, SPI e I²C
+## PWM, ADC, SPI and I²C
 
-Os quatro periféricos adicionais, painel, SDK, exemplo, mapa esparso MMIO,
-reversão e limites estão em [PERIPHERALS.md](PERIPHERALS.md).
+The [peripherals guide](PERIPHERALS.md) covers the four additional devices,
+their panel, SDK, example, sparse MMIO map, reverse execution and model limits.

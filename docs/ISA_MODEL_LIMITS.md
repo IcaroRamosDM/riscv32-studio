@@ -1,32 +1,55 @@
-# Limites dos perfis ISA
+# ISA profile limits
 
-O RISC-V Studio usa um modelo funcional para executar programas, inspecionar o estado da máquina e reproduzir o histórico. As extensões selecionadas definem as instruções e os registradores que o programa pode usar.
+RISC-V Studio uses a functional model to execute programs, inspect machine
+state and replay history. The selected extensions determine which instructions
+and registers are available to the program.
 
-## Tempo, memória e recursos
+## Timing, memory and resources
 
-- **Zkt e Zvkt** descrevem a independência entre dados e tempo de execução para determinadas instruções. Os contadores do Studio medem passos virtuais. O tempo do programa no computador depende também do sistema operacional e das bibliotecas do anfitrião.
-- **RVWMO e Ztso** tratam da ordem dos acessos à memória. O escalonador executa os harts em série. Esse modelo permite observar fences, operações atômicas e reservas. Em hardware, buffers de escrita e reordenação especulativa podem produzir outras sequências.
-- **Ssqosid** expõe os identificadores de recursos de `srmcfg`. A disputa por largura de banda e um controlador de QoS externo ficam fora do modelo.
-- **Zicbop, Zihintntl e Zihintpause** permitem que o modelo execute hints sem alterar o cache ou o consumo de energia. Uma espera com **Zawrs** pode terminar imediatamente por um despertar espúrio.
+- **Zkt and Zvkt** describe data-independent execution timing for specific
+  instructions. Studio counts virtual steps. Wall-clock time on the host
+  also depends on its operating system and libraries.
+- **RVWMO and Ztso** describe memory ordering. The scheduler runs harts
+  serially, so you can inspect fences, atomic operations and reservations.
+  Hardware with write buffers and speculative reordering can produce other
+  sequences.
+- **Ssqosid** exposes the resource identifiers in `srmcfg`. The model excludes
+  bandwidth contention and external QoS controllers.
+- **Zicbop, Zihintntl and Zihintpause** allow the model to process hints
+  without affecting cache state or power consumption. A spurious wakeup
+  can end a **Zawrs** wait immediately.
 
-## Ponteiros e sementes
+## Pointers and seeds
 
-Em RV64, **Sspm e Supm** usam `Smnpm` e `menvcfg.PMM` para S/HS, e `Ssnpm` e `senvcfg.PMM` para U. Em um sistema MU, `menvcfg.PMM` também controla U. O registrador `henvcfg.PMM` controla VS. Cabe ao software salvar e restaurar o contexto de `senvcfg` para VU. O endereço `0x20a` não contém um CSR `vsenvcfg`. O mascaramento depende do mecanismo habilitado e está disponível apenas em RV64.
+On RV64, **Sspm and Supm** use `Smnpm` and `menvcfg.PMM` for S/HS, and
+`Ssnpm` and `senvcfg.PMM` for U. In an MU system, `menvcfg.PMM` also
+controls U. The `henvcfg.PMM` field controls VS. Software saves and restores
+the `senvcfg` context for VU. There is no `vsenvcfg` CSR at `0x20a`. Pointer
+masking depends on the enabled mechanism and is available only on RV64.
 
-**Zkr** obtém amostras do sistema anfitrião. O simulador aplica o formato ES16 e as permissões USEED/SSEED. Cada leitura efetiva fica no histórico para que Voltar, Avançar e reabrir um projeto reproduzam o valor original. A simulação não mede a entropia de um gerador físico.
+**Zkr** samples the host system. Studio applies the ES16 format and USEED/SSEED
+permissions. History records each effective read so that stepping back,
+replaying or reopening a project reproduces the original value. This
+simulation cannot measure the entropy of a physical generator.
 
-## Contadores, permissões e históricos
+## Counters, permissions and history
 
-Contadores HPM ausentes podem retornar zero (WARL). Os bits OF expõem a interface de overflow. Os seletores indiretos ausentes podem gerar traps nos casos reservados ou não especificados pela arquitetura.
+Unimplemented HPM counters may read as zero (WARL). OF bits expose the overflow
+interface. Unimplemented indirect selectors can trap in cases the architecture
+reserves or leaves unspecified.
 
-Antes de modificar a RAM, `cbo.zero` confere as permissões do bloco inteiro. A ISA deixa alguns casos de permissões PMP mistas sem comportamento definido. Se uma mudança de semântica impedir a reprodução de um histórico antigo, abra o projeto com a versão do motor que o gravou. O Studio preserva o arquivo original.
+Before modifying RAM, `cbo.zero` checks permissions across the entire block.
+The ISA leaves some mixed PMP permission cases undefined. If a change in
+semantics prevents replay, open the project with the engine version that
+recorded it. Studio preserves the original file.
 
-## Referências
+## References
 
-As especificações descrevem as extensões de [criptografia escalar](https://docs.riscv.org/reference/isa/v20260120/unpriv/scalar-crypto.html),
-[criptografia vetorial](https://docs.riscv.org/reference/isa/v20260120/unpriv/vector-crypto.html),
+See the RISC-V specifications for
+[scalar cryptography](https://docs.riscv.org/reference/isa/v20260120/unpriv/scalar-crypto.html),
+[vector cryptography](https://docs.riscv.org/reference/isa/v20260120/unpriv/vector-crypto.html),
 [RVWMO](https://docs.riscv.org/reference/isa/v20260120/unpriv/rvwmo.html),
 [Ztso](https://docs.riscv.org/reference/isa/v20260120/unpriv/ztso-st-ext.html),
-[máscara de ponteiros](https://docs.riscv.org/reference/isa/v20260120/priv/zpm.html),
-[hipervisor](https://docs.riscv.org/reference/isa/v20260120/priv/hypervisor.html)
-e [CSRs indiretos](https://docs.riscv.org/reference/isa/v20260120/priv/indirect-csr.html).
+[pointer masking](https://docs.riscv.org/reference/isa/v20260120/priv/zpm.html),
+[the hypervisor extension](https://docs.riscv.org/reference/isa/v20260120/priv/hypervisor.html)
+and [indirect CSRs](https://docs.riscv.org/reference/isa/v20260120/priv/indirect-csr.html).

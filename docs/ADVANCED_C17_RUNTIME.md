@@ -1,108 +1,111 @@
-# C17 no ambiente avançado
+# C17 in the advanced workspace
 
-O workspace inclui GCC e Clang para RISC-V, SDKs medlow e medany e GDB 17.1 para depuração de variáveis locais de thread. As variantes do SDK com Anexo K ficam em diretórios próprios.
+The workspace includes GCC and Clang for RISC-V, medlow and medany SDKs,
+and GDB 17.1 for inspecting thread-local variables. SDK variants with Annex K
+have their own directories.
 
-## Execução e terminal
+## Execution and terminal
 
-O ambiente avançado distingue dois modelos de execução:
+Choose the C execution model in the build settings.
 
-- **C17 hosted threads**: chama `main(argc, argv)` uma vez e disponibiliza
-  `threads.h`. Os demais harts executam as threads criadas por `thrd_create`.
-- **Parallel main on each hart**: preserva a extensão anterior, chamando
-  `main(hart, count)` em cada hart quando há mais de um. Com um hart,
-  `main` recebe `argc=1`, `argv[0]="program"` e `argv[1]=NULL`.
+- **C17 hosted threads** calls `main(argc, argv)` once and provides
+  `threads.h`. Other harts run threads created with `thrd_create`.
+- **Parallel main on each hart** keeps the earlier extension. With multiple
+  harts, each calls `main(hart, count)`. With one hart, `main` receives
+  `argc=1`, `argv[0]="program"` and `argv[1]=NULL`.
 
-A escolha fica nas configurações de compilação. Assembly controla o próprio
-startup e não recebe automaticamente a inicialização C. O modelo escolhido
-para C fica indisponível enquanto a linguagem selecionada é Assembly.
+Assembly programs control their own startup. C initialization is manual in
+assembly, and the C model selector is disabled while assembly is selected.
 
-O **Terminal**, na parte inferior, mostra stdout/stderr e recebe stdin. É
-possível reabri-lo em **Exibir > Painéis > Terminal**. Enquanto uma thread está
-em scanf/getchar, outra pode escrever em stdout. A espera por entrada não
-executa repetidamente a mesma instrução. EOF é um evento explícito do terminal.
+The **Terminal** panel at the bottom displays stdout and stderr and accepts
+stdin. Reopen it from **View → Panels → Terminal**. While one thread blocks
+in `scanf` or `getchar`, another can write to stdout. Waiting for input does
+not repeat the instruction. EOF is an explicit terminal event.
 
-A saída visível é limitada à janela recente de 64 KiB; **Salvar saída** exporta
-os bytes ainda retidos no log, cujo limite total é de 64 MiB.
+The visible window contains the most recent 64 KiB. **Save output** exports
+all bytes retained in the log, up to 64 MiB.
 
-## Threads, atomics e esperas
+## Threads, atomics and waits
 
-As 25 APIs de `threads.h` incluem criação/join/detach, mutexes simples,
-recursivos e temporizados, condições, `call_once`, sleep/yield e armazenamento
-específico de thread com destrutores. Cada reutilização de um hart reinicializa
-seu TLS e herda o ambiente de ponto flutuante do criador. Construtores também
-podem criar e aguardar threads.
+The 25 `threads.h` APIs cover creation, join, detach, plain, recursive and
+timed mutexes, condition variables, `call_once`, sleep, yield and thread-specific
+storage with destructors. Each reused hart gets fresh TLS and inherits the
+creator's floating-point environment. Constructors can also start and join threads.
 
-Os limites atuais são explícitos: até quatro harts e uma thread em execução
-por hart; 32 registros de threads aguardando join, 32 chaves TSS, 256 mutexes e
-256 condições. Sem um hart livre, `thrd_create` retorna `thrd_nomem`. IDs têm
-uma geração para impedir que um handle antigo passe a identificar um objeto
-recém-criado. Os limites são de recursos desta máquina simulada.
+| Resource | Limit |
+| --- | --- |
+| Harts | 4, with one running thread per hart |
+| Thread records awaiting a join | 32 |
+| TSS keys | 32 |
+| Mutexes | 256 |
+| Condition variables | 256 |
 
-Retornar de `main` encerra o processo com seu resultado. `thrd_exit` encerra
-apenas a thread chamadora, inclusive a inicial. A última thread encerra o
-processo normalmente com `EXIT_SUCCESS`. Os destrutores TSS seguem até quatro
-passagens e não são executados pelo exit normal do processo.
+With no free hart, `thrd_create` returns `thrd_nomem`. Object IDs include a
+generation so that a stale handle cannot refer to a newly created object.
 
-A plataforma 5 acrescentou atomics C17 também a I/E sem A: o serviço do modelo
-realiza cada operação de forma indivisível. Isso não inventa a extensão A na
-ISA selecionada. Há operações escalares de 1/2/4/8/16 bytes e operações
-compostas genéricas, sujeitas aos limites de RAM. Interferências invalidam as
-reservas LR/SC dos harts afetados.
+Returning from `main` terminates the process with its result. `thrd_exit` ends
+only the calling thread, even when called by the initial thread. When the last
+thread exits this way, the process terminates normally with `EXIT_SUCCESS`.
+TSS destructors run for up to four passes. Normal process exit skips them.
 
-A plataforma 6 acrescenta esperas cooperativas por alteração de palavras,
-prazo virtual e interrupção habilitada. O registro reavalia as condições para
-não perder um despertar. Quando todos os harts aguardam um evento futuro, o
-relógio virtual avança sem executar instruções de CPU. Esse avanço faz parte
-do histórico, dos projetos e do replay. **Execução > Acordar hart selecionado**
-permite interromper uma espera explicitamente durante a depuração.
+Platform revision 5 added C17 atomics to I/E profiles without A. Model services
+execute each operation indivisibly while keeping the selected ISA unchanged.
+Scalar operations support 1, 2, 4, 8 and 16 bytes. Generic operations on
+aggregates are limited by available RAM. Interference invalidates the LR/SC
+reservations of affected harts.
 
-## Arquivos em RAM
+Revision 6 adds cooperative waits for changes to words, virtual deadlines and
+enabled interrupts. Registration rechecks the conditions to avoid missed
+wakeups. When all harts wait for a future event, virtual time advances
+without executing CPU instructions. History, projects and replay preserve
+that advance. To interrupt a wait while debugging, use the command to wake
+the selected hart in the execution menu.
 
-**Exibir > Painéis > Arquivos do programa** lista os arquivos do filesystem
-virtual do C, seus tamanhos e descritores abertos. A prévia mostra texto e hex,
-limitados a 4 KiB. **Salvar arquivo** exporta todo o conteúdo em blocos limitados,
-inclusive bytes NUL e dados binários; a operação protege fontes, cabeçalhos,
-bibliotecas capturadas e arquivos do projeto contra sobrescrita.
+## Files in RAM
 
-As escritas em buffer aparecem depois de `fflush`/`fclose`. A inspeção não abre
-arquivos do sistema operacional do notebook e não modifica a máquina simulada.
-O painel precisa do símbolo do SDK `__rv_fs_nodes`; um ELF arbitrário sem esse
-contrato não é interpretado como se tivesse o mesmo filesystem.
+Open **View → Panels → Program files** to see names, sizes and open
+descriptors in the virtual C filesystem. Text and hex previews show up to
+4 KiB. **Save file** exports the complete contents in bounded chunks, including
+NUL bytes and binary data. The operation protects source files, headers,
+captured libraries and project files from overwrites.
 
-A libc31 instalada mantém locks recursivos por FILE. O registro de arquivos tem
-proteção própria; o scanner de `fflush(NULL)` usa try-lock e libera a proteção
-da lista durante callbacks. A posse do FILE mantém o nó vivo até que o scanner
-reobtenha a proteção da lista. Nomes e ponteiros corrompidos são tratados com
-limites, sem executar HTML de nomes ou prévias.
+Buffered writes appear after `fflush` or `fclose`. Inspecting the panel leaves
+the simulated machine unchanged and never opens host files. The panel relies
+on the SDK symbol `__rv_fs_nodes`. It cannot infer the same filesystem
+layout from an arbitrary ELF without that symbol.
 
-A receita 25 acrescenta I/O buffered em blocos. Ela
-preserva posições reais de append também no caminho direto de `fwrite`.
-Não interpretar esta otimização como mudança no nível de otimização escolhido
-para o código do usuário: o SDK usa O2 por padrão, independentemente de O0/O2/etc.
+The bundled libc31 uses recursive locks per `FILE`. The file registry has
+its own lock. The `fflush(NULL)` scanner uses a try-lock and releases the list
+lock during callbacks. Ownership of the `FILE` keeps the node alive until the
+scanner reacquires the list lock. The panel bounds reads of malformed names
+and pointers and treats names and previews as plain text.
 
-## Seleção do compilador
+Build recipe 25 adds buffered block I/O and preserves append positions even
+for direct `fwrite`. The SDK defaults to `-O2` independently of the optimization
+level you choose for your own program.
 
-**Automático (recomendado)** usa GCC normalmente e o Clang privado verificado
-quando GCC não aceita um target vetorial válido sem M/Zmmul. O perfil solicitado
-não ganha instruções extras. GCC explícito explica essa limitação; Assembly
-bruto passa diretamente pelo GNU as e .S usa o frontend selecionado.
+## Compiler selection
 
-Clang21 precisa conservar frame pointer nos frames vetoriais E. Seus helpers
-internos do SDK não usam auto-vectorização para evitar um erro reproduzido em
-RV32/VLEN65536. Intrínsecos e auto-vectorização do programa do usuário continuam
-habilitados. As decisões e flags ficam nos manifestos de compilação.
+**Automatic (recommended)** normally uses GCC. It switches to the verified
+bundled Clang when GCC rejects a valid vector target without M/Zmmul. The
+requested profile gains no extra instructions. Selecting GCC explicitly
+explains that limitation. Raw assembly goes straight to GNU `as`, while
+`.S` files use the selected front end.
 
+Clang 21 must preserve the frame pointer in E-profile vector frames. The SDK
+disables auto-vectorization in its internal helpers to avoid a reproducible
+RV32/VLEN65536 problem. Intrinsics and auto-vectorization remain available
+to user programs. Build manifests record the decisions and flags.
 
-## TLS, depuração e conversões atuais
+## TLS, debugging and conversions
 
-O TLS estático é inicializado por hart antes dos construtores. O GDB inspeciona
-variáveis `_Thread_local` em I/E32/64 com GCC/Clang, incluindo os harts dos modelos
-suportados, sem alterar estado/histórico nas consultas. ELF inconsistente com seu
-template TLS é recusado antes de substituir o programa carregado. O campo reservado
-p_paddr do PT_TLS não se confunde com o endereço de carga de PT_LOAD.
+Each hart initializes static TLS before constructors run. GDB can inspect
+`_Thread_local` variables in 32-bit and 64-bit I/E profiles built with GCC or
+Clang across the supported harts. Queries leave state and history intact.
+Studio rejects an ELF inconsistent with its TLS template before replacing
+the loaded program. The reserved `p_paddr` field of `PT_TLS` is distinct from
+the load address of `PT_LOAD`.
 
-As bases revisadas otimizam a divisão decimal por 1e9 nos adaptadores de I/O,
-preservam o ambiente de ponto flutuante e mantêm um fallback inteiro exato.
-O helper Clang preserva os
-bytes do Assembly intermediário, inclusive comentários não UTF-8 emitidos pelo
-LLVM.
+The I/O adapters optimize decimal division by 1e9, preserve the floating-point
+environment and retain an exact integer fallback. The Clang helper preserves
+intermediate assembly bytes, including non-UTF-8 comments emitted by LLVM.

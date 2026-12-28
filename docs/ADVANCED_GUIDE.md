@@ -1,14 +1,14 @@
 # From your first program to RISC-V debugging
 
-The advanced workspace opens by default. **Learn by doing**, above the editor,
-opens **Tutorials and examples**; the same command is in **Help**.
-Browsing shows a guide and a source preview. **Open editable example** creates
-a draft and selects its ISA, environment and hart count, after confirming
-any unsaved sources.
+The advanced workspace opens by default. Choose **Help → Tutorials and examples**.
+The tutorial browser shows instructions and a source preview.
+**Open editable example** creates a draft and selects the ISA, environment and
+hart count after you confirm what to do with any unsaved changes.
+Use the example titles below to find each tutorial in Studio.
 
 ## Print a message
 
-[Start with Hello World](tutorial:hello). Choose **Build & load**
+**Start with Hello World**. Choose **Build & load**
 (**Ctrl+Enter**), then **Run** (**F5**). Read the **Terminal** panel at the
 bottom of the workspace. Building prepares a program; running produces its
 output. **Build log** contains compiler messages. `printf`, `puts` and
@@ -19,7 +19,7 @@ in the guide. Edit the greeting, rebuild and run the new version.
 
 ## Read input with scanf
 
-[Open the input tutorial](tutorial:input). Run, type `Ada` in the field below
+**Open the input tutorial**. Run, type `Ada` in the field below
 Terminal output and press **Enter**. Use one name without spaces: `%31s`
 reads one word in this example. At the second prompt, send `7` and Enter.
 Execution resumes when input arrives. The final message is:
@@ -37,7 +37,7 @@ device with its own queues and transmission errors.
 
 ## Follow and reverse a change
 
-[Open the reversible example](tutorial:reverse), build at optimization **0**
+**Open the reversible example**, build at optimization **0**
 and double-click `result` in **Symbols** to inspect its address in **Memory**.
 **Step instruction** (**F6**) follows the stores. **Back** (**F7**) undoes a
 recorded instruction; **Replay forward** (**F8**) reapplies it. Running to the
@@ -52,7 +52,7 @@ The tutorial confirms its reference outcome only for the matching loaded source.
 
 ## Write Assembly directly
 
-[The Assembly example](tutorial:assembly) supplies `_start` and uses `lbu`,
+**The Assembly example** supplies `_start` and uses `lbu`,
 `addi`, a branch and `ecall`. Inspect `t0`, `t1`, `a0` and `a7`. In this RV64I
 example, service **0x100** prints the byte in `a0`; service **93** exits with
 its status in `a0`. Put the service number in `a7`.
@@ -63,29 +63,29 @@ install its own trap handlers and use memory-mapped peripherals.
 Compare `la` and `li` with their expanded instructions. Edit the message;
 the label difference supplies its byte length.
 
-[Combine C and inline Assembly](tutorial:mixed) next. Operand constraints
+**Combine C and inline Assembly** next. Operand constraints
 explain inputs and outputs to the compiler. To use a separate `.S` source,
 add it to the project and mark it for compilation. Select an ISA that contains
 the instructions used by the program.
 
 ## Explore a feature through its result
 
-- [Virtual files](tutorial:files) creates `result.txt` in simulated RAM.
+- **Virtual files** creates `result.txt` in simulated RAM.
   **View > Panels > Program files** shows its bytes. **Save file** exports a
   copy to a location you choose on the notebook.
-- [Graphical output](tutorial:display) draws 64 pixels on a 64 by 32 display.
+- **Graphical output** draws 64 pixels on a 64 by 32 display.
   **Open inspection panel** reveals it. Step through the loop and reverse
   the pixel stores.
-- [C17 threads](tutorial:threads) uses two harts, `threads.h` and
+- **C17 threads** uses two harts, `threads.h` and
   `stdatomic.h`. **C17 hosted threads** starts `main` once; joining the
   thread leaves the shared counter at **200**.
-- [LR/SC](tutorial:atomic) shows a reservation and conditional store.
+- **LR/SC** shows a reservation and conditional store.
   Editing the reserved bytes between LR and SC cancels the reservation.
-- [Floating point](tutorial:floating) compares **5.25** with its binary64
+- **Floating point** compares **5.25** with its binary64
   bits and rounding flags.
-- [Vectors](tutorial:vector) loads four elements and produces
+- **Vectors** loads four elements and produces
   `[11, 12, 13, 14]` in vector registers and RAM.
-- [Timer interrupts](tutorial:timer) uses the **Firmware** environment.
+- **Timer interrupts** uses the **Firmware** environment.
   Inspect `mepc`, `mcause`, `mstatus` and the three interrupts that print `123`.
 
 Hart interleaving is deterministic and replayable; one run does not explore

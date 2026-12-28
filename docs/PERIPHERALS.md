@@ -1,160 +1,170 @@
-# Periféricos virtuais: PWM, ADC, SPI e I²C
+# Virtual peripherals for PWM, ADC, SPI and I²C
 
-Abra **Arquivo > Novo projeto > PWM, ADC, SPI e I2C**, compile e consulte
-**Terminal e E/S virtual > PWM / ADC / SPI / I2C**. O exemplo também está em
-`demos/c/peripherals.c`. Resultados esperados: ADC 3072, SPI 165, I²C 90,
-um alvo ausente detectado por NACK, saída `OK` e código de saída zero.
+Create a project from the **PWM, ADC, SPI and I2C** template, build it and
+open the peripherals panel under virtual I/O. You can also open
+`demos/c/peripherals.c`. Expect ADC 3072, SPI 165, I²C 90, a NACK for a
+missing target, the output `OK` and exit code zero.
 
-O painel tem uma página por dispositivo, valores atuais separados dos campos
-de configuração e botões para aplicar/iniciar. Uma alteração manual é um evento
-reversível. Configurar não executa o programa: use Passo ou Executar para avançar.
-Os controles de transferência/configuração ficam indisponíveis durante uma
-operação ativa. As páginas rolam em janelas pequenas e com fonte ampliada.
+Each device has its own page with current values, configuration fields and
+controls to apply settings or start a transfer. Manual edits are reversible
+events. Use **Step** or **Run** to advance after configuration. Transfer and
+configuration controls are disabled during an active operation. Pages scroll
+in small windows and at large font sizes.
 
-## Contrato do modelo
+## Timing and shared state
 
-- Um tick por instrução simulada concluída. ECALL atendido pelo ambiente
-  didático, edição manual, trap e entrada de IRQ não avançam esses dispositivos.
-  O `mtime` de firmware usa outro relógio: uma tentativa/entrada de IRQ.
-- Os dispositivos são compartilhados pelos harts. A ordem de execução determina
-  os acessos; programas concorrentes devem sincronizar sequências de configuração,
-  teste de disponibilidade e transferência. O SDK não torna essas sequências atômicas.
-- Voltar/Reproduzir restauram configuração, entrada capturada, linhas SPI,
-  fase I²C, resultados e contadores. Reiniciar zera todos esses dispositivos,
-  inclusive entradas ADC e o alvo I²C. Salvar preserva operações em andamento,
-  futuro de histórico e histórico com eventos antigos descartados.
-- Escritas inválidas, dispositivo desativado ou ocupado: nenhuma alteração.
-  No ambiente didático retornam falha; acesso MMIO inválido gera a exceção de
-  armazenamento correspondente. O SDK verifica argumentos e disponibilidade,
-  mas firmware concorrente ainda precisa sincronização.
-- Todos os acessos são palavras alinhadas de 32 bits. Leituras/inspeção não
-  consomem resultados nem limpam flags. Iniciar a próxima operação limpa DONE/NACK;
-  reconfigurar um controlador limpa seu progresso/contadores. Contadores saturam
-  em `UINT32_MAX`. Valores de entrada/fixture permanecem ao reconfigurar.
-- São modelos didáticos próprios. Não representam um microcontrolador comercial,
-  frequências físicas, ruído analógico, tensão ou desempenho de barramento real.
-  ADC, SPI e I²C oferecem flags de conclusão e IRQ externa opcional de firmware.
+- Devices advance one tick per completed simulated instruction. A teaching
+  ECALL, manual edit, trap or IRQ entry does not advance them. Firmware
+  `mtime` uses a separate clock with one tick per attempt or IRQ entry.
+- Harts share devices and access them in execution order. Concurrent programs
+  must synchronize configuration, readiness checks and transfers. The SDK
+  provides no atomicity across these sequences.
+- **Back** and **Replay** restore settings, latched input, SPI lines, I²C phase,
+  results and counters. **Reset** clears all devices, including ADC inputs and
+  the I²C target. Saved projects preserve in-flight operations, future events
+  and retained history even after earlier events have been discarded.
+- A write to a disabled or busy device or an invalid write leaves state
+  unchanged. Teaching calls report failure. Invalid MMIO writes raise the
+  corresponding store exception. SDK argument and availability checks still
+  require synchronization in concurrent firmware.
+- All accesses use aligned 32-bit words. Reads and inspection leave flags and
+  results intact. Starting the next operation clears DONE and NACK. Reconfiguring
+  a controller resets progress and counters while preserving input and fixture
+  values. Counters saturate at `UINT32_MAX`.
+- These teaching models omit physical frequency, analog noise, voltage and
+  real bus performance. They do not emulate a particular commercial MCU.
+  ADC, SPI and I²C expose completion flags and an optional firmware external IRQ.
 
-## Interrupções de conclusão
+## Completion interrupts
 
-Abra o modelo **Interrupções de ADC, SPI e I2C** ou
-`demos/c/peripheral_interrupts.c`. Cada conclusão ADC, última borda SPI ou STOP
-I²C registra um sinal pendente: ADC=1, SPI=2, I²C=4. NACK também conclui a
-transação I²C e gera seu sinal. Sinais iguais se combinam; não há uma fila de
-interrupções para contar conclusões repetidas. Use os contadores dos dispositivos
-quando precisar dessa contagem.
+Open the **ADC, SPI and I2C interrupts** template or
+`demos/c/peripheral_interrupts.c`. An ADC completion sets bit mask 1, the
+last SPI edge sets 2 and an I²C STOP sets 4. A NACK also completes the I²C
+transaction and sets its flag. Repeated events coalesce. Read the device
+counters when you need the number of completions.
 
-Os sinais ficam pendentes mesmo quando mascarados. Escrever 1 em um bit de
-IRQ PENDING confirma e limpa somente esse bit (W1C). Leituras não os consomem.
-Desabilitar uma máscara ou reconfigurar um dispositivo não limpa sinais antigos.
-O reset zera máscaras e pendências e seleciona o hart zero.
+Flags stay pending even while masked. Writing 1 to a bit in IRQ PENDING
+acknowledges and clears only that bit (W1C). Reading it, disabling a mask or
+reconfiguring a device retains older flags. Reset clears masks and flags and
+selects hart zero.
 
-`rv_peripheral_irq_enable(mask)`, `rv_peripheral_irq_pending()`,
-`rv_peripheral_irq_ack(mask)` e `rv_peripheral_irq_route(hart)` expõem esse
-contrato. O destino deve existir entre os harts configurados. No firmware,
-`enable & pending` é combinado com a IRQ externa manual do destino em MEIP,
-causa 11. Configure `mtvec`, `mie.MEIE` e `mstatus.MIE`; confirme os sinais no
-tratador antes de MRET. No ambiente didático há flags, sem traps de firmware.
+Use `rv_peripheral_irq_enable(mask)`, `rv_peripheral_irq_pending()`,
+`rv_peripheral_irq_ack(mask)` and `rv_peripheral_irq_route(hart)`. Select an
+existing hart. In firmware, `enable & pending` combines with the target hart's
+manual external IRQ in MEIP, cause 11. Set `mtvec`, `mie.MEIE` and `mstatus.MIE`,
+then acknowledge flags in the handler before MRET. The teaching environment
+exposes flags without firmware traps.
 
-Máscaras, pendências, roteamento e CSRs derivados seguem Voltar/Repetir, projetos
-e C executável exportado. A aba **IRQs de conclusão** do painel permite consultar
-e editar esses registradores com histórico habilitado e execução pausada.
+Masks, pending flags, routing and derived CSRs follow history, saved projects
+and exported executable C. Pause execution with history enabled to inspect
+and edit these registers on the **Completion IRQs** tab.
 
-## Dispositivos
+## Devices
 
-**PWM:** um canal, período 1–65535 ticks, tempo alto 0–período. A saída é alta
-quando fase < tempo alto. Configurar reinicia fase e contador; 0/0 desativa.
-Duty zero e duty igual ao período dão níveis constantes.
+### PWM
 
-**ADC:** quatro entradas inteiras 0–4095, resolução de 12 bits. A conversão
-captura o canal no comando START; alterações posteriores da entrada não mudam
-a amostra pendente. Após 1–65535 ticks, RESULT e DONE são atualizados. O resultado
-anterior continua legível durante BUSY. Tempo zero desativa o conversor.
+One channel supports periods of 1–65535 ticks and high times from zero through
+the period. The output is high when the phase is less than the high time.
+Configuration resets the phase and counter. A setting of 0/0 disables PWM.
+Zero and full duty cycles produce constant levels.
 
-**SPI:** 8 bits, MSB primeiro, quatro modos CPOL/CPHA, um alvo virtual.
-Cada uma das 16 bordas ocorre após 1–65535 ticks. CPHA=0 amostra nas bordas
-iniciais; CPHA=1 nas finais. CPOL define o nível de repouso. Loopback recebe
-MOSI, ou a resposta de oito bits configurada no alvo é capturada ao iniciar.
-Não há fila, vários alvos ou sinais elétricos de seleção. O clock volta ao
-repouso ao completar. CONFIG=0 desativa (modo zero, loopback desligado).
+### ADC
 
-**I²C:** controlador de transações e um alvo com endereço de 7 bits, entre
-0x08 e 0x77, e 16 registradores de um byte. Uma escrita percorre START,
-endereço+W, índice de registrador, DATA e STOP. Uma leitura usa START,
-endereço+W, índice, START repetido, endereço+R, DATA e STOP; o NACK normal
-do controlador que encerra a leitura está incluído na fase de dados e não
-é contado como erro. Cada fase dura o número configurado de ticks.
+The four 12-bit inputs take integers from 0 through 4095. START samples the
+selected channel. Subsequent changes leave that sample intact. After 1–65535
+ticks, RESULT and DONE update. The previous result stays readable during BUSY.
+Zero conversion time disables the ADC.
 
-Alvo ausente/endereço diferente ou índice >=16 produzem NACK e STOP, sem
-escrever dados. O contador de transações inclui operações rejeitadas pelo alvo.
-O fixture do alvo fica bloqueado durante BUSY. A fase DATA conclui a leitura
-ou escrita antes da fase STOP. Não são modeladas linhas SDA/SCL, tempos elétricos,
-arbitragem entre controladores, clock stretching, endereçamento de 10 bits,
-general call ou sequências arbitrárias de bytes. O mapa do alvo e a duração
-por fase são convenções deste simulador. A ordem de transação usa como referência
-as seções 3.1.4–3.1.6 e 3.1.10 do
-[manual UM10204 da NXP](https://www.nxp.com/docs/en/user-guide/UM10204.pdf).
+### SPI
 
-## SDK e mapa
+Transfers are 8-bit, MSB first, with four CPOL/CPHA modes and one virtual
+target. Each of 16 edges occurs after 1–65535 ticks. CPHA=0 samples on leading
+edges and CPHA=1 on trailing edges. CPOL sets the idle level. Loopback receives
+MOSI. Otherwise, the transfer latches the target's configured byte at start.
+There is no queue, multi-target support or electrical select signal. The clock
+returns to idle on completion. CONFIG=0 disables the device with mode zero and
+loopback off.
 
-Use `<rv_peripherals.h>` em C RV32/RV64, com GCC ou Clang. As funções são
-não bloqueantes; consulte `rv_adc_status`, `rv_spi_status` e `rv_i2c_status`.
-Bits de estado: BUSY=1, DONE=2, NACK=4. `rv_i2c_start(..., read=1)` lê um
-registrador, incluindo o START repetido. `rv_adc_input`, `rv_spi_reply` e
-`rv_i2c_target[_register]` configuram fontes/alvos virtuais para experimentos.
+### I²C
 
-No ambiente didático, ECALL 0x150 lê o offset em a0; 0x151 escreve a1 no
-offset a0 e retorna zero/falha (todos os bits de XLEN em 1). Em firmware,
-use a base MMIO **0xffff0100**, sem extensão por sinal no RV64. O mapa é
-esparso: offsets omitidos são inválidos. A tabela Timer/MMIO exibe os
-endereços reais e copia expressões corretas. `periph32(offset)` inspeciona
-o mesmo mapa nos dois ambientes; `io32(endereço)` funciona em firmware.
+One controller communicates with a single 7-bit target between 0x08 and 0x77.
+The target has 16 one-byte registers. Each phase lasts the configured number
+of ticks.
 
-| Offset | Registro | Conteúdo/acesso |
-|---|---|---|
-| 0x00 | PWM CONFIG | período bits 0–15, alto 16–31; R/W |
-| 0x04 | PWM STATUS | fase 0–15, saída bit 16, habilitado 17; R |
-| 0x08 | PWM CYCLES | períodos completos; R |
-| 0x0c | IRQ ENABLE | máscara ADC=1, SPI=2, I²C=4; R/W |
-| 0x10 | ADC TICKS | duração; R/W |
-| 0x14 | ADC START | canal 0–3; W inicia, R último canal |
-| 0x18 | ADC STATUS | flags 0–1, canal 8–9; R |
-| 0x1c | ADC RESULT | última conversão; R |
-| 0x20–0x2c | ADC INPUT0–3 | passo de 4 bytes, 12 bits; R/W |
-| 0x30 | ADC COUNT | conversões; R |
-| 0x34 | IRQ PENDING | sinais de conclusão; R / W1C |
-| 0x38 | IRQ HART | núcleo de destino, 0 a harts−1; R/W |
-| 0x40 | SPI CONFIG | ticks 0–15, modo 16–17, loopback 18; R/W |
-| 0x44 | SPI TRANSFER | W inicia byte, R último TX |
-| 0x48 | SPI STATUS | flags 0–1, CLK 8, MOSI 9, MISO 10, bordas 16–20; R |
-| 0x4c | SPI RX | último byte recebido; R |
-| 0x50 | SPI REPLY | byte do alvo; R/W |
-| 0x54 | SPI COUNT | transferências; R |
-| 0x60 | I2C TICKS | duração por fase; R/W |
-| 0x64 | I2C TARGET | endereço 0–6, presente 8; R/W |
-| 0x68 | I2C REQUEST | endereço 0–6, índice 8–15, byte 16–23, leitura 31; W inicia, R último pedido |
-| 0x6c | I2C STATUS | flags 0–2, fase 8–10 (1–7; zero inativo); R |
-| 0x70 | I2C RX | último byte lido; R |
-| 0x74 / 0x78 | I2C COUNT / NACKS | transações / NACKs do alvo; R |
-| 0x80–0xbc | I2C REGISTER0–15 | passo de 4 bytes, valor de 8 bits; R/W |
+- **Write** — START → address+W → register index → DATA → STOP.
+- **Read** — START → address+W → index → repeated START → address+R → DATA → STOP.
+  The normal controller NACK at the end of a read belongs to the data phase
+  and does not count as an error.
 
-## Persistência, comparação e C exportado
+A missing target, address mismatch or index ≥16 produces NACK and STOP without
+a write. The transaction counter includes requests rejected by the target.
+The target configuration is locked during BUSY. DATA completes the read or write
+before STOP.
 
-O estado `peripherals` é opcional em projetos antigos (padrão zerado). O formato
-v2 contém exatamente 29 palavras decimais canônicas; valida limites, fases,
-contagens, progresso e IRQs antes de substituir a sessão. Não grava padding ou
-endereços do host. Cada estado ocupa 116 bytes no núcleo. Projetos v1, com 26
-palavras, continuam aceitos: os novos registradores iniciam zerados e sinais
-pendentes são reconstruídos pelo histórico retido, sem modificar as 26 palavras
-antigas ou habilitar interrupções que não existiam.
+The model excludes SDA/SCL line behavior, electrical timing, controller
+arbitration, clock stretching, 10-bit addressing, general call and arbitrary byte
+sequences. Target layout and phase duration are simulator conventions. The
+transaction order follows sections 3.1.4–3.1.6 and 3.1.10 of
+[NXP UM10204](https://www.nxp.com/docs/en/user-guide/UM10204.pdf).
 
-`$peripherals` compara o estado exato, incluindo temporização. Compilações
-O0/O2 podem produzir fases PWM/tempos diferentes e resultados finais iguais;
-para comparar resultados use `periph32(0x1c)`, `periph32(0x4c)` e
-`periph32(0x70)`. Cada painel da comparação mantém sua própria máquina.
-CLI JSON e relatórios da comparação incluem o estado completo.
+## SDK and register map
 
-O C executável exportado usa o mesmo módulo público independente
-`runtime/linked/studio_peripherals.[ch]`; não incorpora os fontes privados
-do núcleo. O backend executável atende RV32/RV64 e múltiplos harts, incluindo
-as IRQs de conclusão de firmware e o mesmo estado de periféricos v2.
+Include `<rv_peripherals.h>` in RV32 or RV64 C programs with GCC or Clang.
+The calls are nonblocking. Check `rv_adc_status`, `rv_spi_status` and
+`rv_i2c_status` for BUSY=1, DONE=2 and NACK=4. Use `rv_i2c_start(..., read=1)`
+to read a register with a repeated START. Configure virtual sources and
+targets with `rv_adc_input`, `rv_spi_reply` and `rv_i2c_target[_register]`.
+
+Teaching ECALL 0x150 reads the offset in a0. ECALL 0x151 writes a1 to the offset
+in a0, returning zero on success or all XLEN bits set on failure. Firmware
+uses MMIO base **0xffff0100** without sign extension on RV64. Unlisted offsets
+are invalid. The Timer/MMIO table shows actual addresses and copies expressions.
+Use `periph32(offset)` in either environment or `io32(address)` in firmware.
+
+| Offset | Register | Fields and access |
+| --- | --- | --- |
+| 0x00 | PWM CONFIG | Period bits 0–15, high time 16–31 (R/W) |
+| 0x04 | PWM STATUS | Phase 0–15, output 16, enabled 17 (R) |
+| 0x08 | PWM CYCLES | Complete periods (R) |
+| 0x0c | IRQ ENABLE | ADC=1, SPI=2, I²C=4 mask (R/W) |
+| 0x10 | ADC TICKS | Duration (R/W) |
+| 0x14 | ADC START | Channel 0–3, write to start, read last channel |
+| 0x18 | ADC STATUS | Flags 0–1, channel 8–9 (R) |
+| 0x1c | ADC RESULT | Last conversion (R) |
+| 0x20–0x2c | ADC INPUT0–3 | 4-byte stride, 12-bit values (R/W) |
+| 0x30 | ADC COUNT | Conversions (R) |
+| 0x34 | IRQ PENDING | Completion flags (R / W1C) |
+| 0x38 | IRQ HART | Target from 0 through harts−1 (R/W) |
+| 0x40 | SPI CONFIG | Ticks 0–15, mode 16–17, loopback 18 (R/W) |
+| 0x44 | SPI TRANSFER | Write to start a byte, read last TX |
+| 0x48 | SPI STATUS | Flags 0–1, CLK 8, MOSI 9, MISO 10, edges 16–20 (R) |
+| 0x4c | SPI RX | Last byte received (R) |
+| 0x50 | SPI REPLY | Target byte (R/W) |
+| 0x54 | SPI COUNT | Transfers (R) |
+| 0x60 | I2C TICKS | Duration per phase (R/W) |
+| 0x64 | I2C TARGET | Address 0–6, present 8 (R/W) |
+| 0x68 | I2C REQUEST | Address 0–6, index 8–15, byte 16–23, read 31. Write to start, read last request |
+| 0x6c | I2C STATUS | Flags 0–2, phase 8–10 (1–7, zero idle) (R) |
+| 0x70 | I2C RX | Last byte read (R) |
+| 0x74 / 0x78 | I2C COUNT / NACKS | Transactions / target NACKs (R) |
+| 0x80–0xbc | I2C REGISTER0–15 | 4-byte stride, 8-bit values (R/W) |
+
+## Persistence, comparison and executable C
+
+Older projects may omit `peripherals`, which defaults to zero. Format v2 stores
+exactly 29 canonical decimal words and validates limits, phases, counts, progress
+and IRQs before replacing the session. It stores no padding or host addresses.
+Each state occupies 116 bytes in the core. Version 1 projects with 26 words
+remain compatible. New registers start at zero, and retained history reconstructs
+pending flags without changing the original 26 words or enabling new interrupts.
+
+`$peripherals` compares complete state, including timing. Builds at `-O0` and
+`-O2` can produce different PWM phases or timings with identical final results.
+To compare only the results, use `periph32(0x1c)`, `periph32(0x4c)` and
+`periph32(0x70)`. Each comparison pane has its own machine. CLI JSON and
+comparison reports include complete state.
+
+Exported executable C uses the same standalone public module,
+`runtime/linked/studio_peripherals.[ch]`. Private core sources stay separate.
+The executable backend supports RV32, RV64 and multiple harts, including
+firmware completion IRQs and v2 peripheral state.

@@ -28,7 +28,16 @@ GitHub’s **Source code** archives contain the documentation and examples. Down
 [Latest candidate and release notes](https://github.com/IcaroRamosDM/riscv32-studio/releases/tag/v1.9.0-rc4) ·
 [All releases](https://github.com/IcaroRamosDM/riscv32-studio/releases) ·
 [Candidate SHA-256 checksums](https://github.com/IcaroRamosDM/riscv32-studio/releases/download/v1.9.0-rc4/SHA256SUMS.txt) ·
-[Instruções em português](docs/releases/1.9.0-rc4.md)
+[Installation and changes in RC4](docs/releases/1.9.0-rc4.md)
+
+## Debugging workspace
+
+![Studio paused on line 10 of main.c with the current instruction in the middle, CPU registers on the right and the terminal below](assets/advanced-workspace.png)
+
+The highlighted C loop is on line 10 of `main.c`. The next instruction,
+`c.j` at `0x10C2`, adds 68 bytes to the program counter. Step once and
+look for `0x1106` in the assembly pane. The same jump appears as block
+**B02** in the flowchart below.
 
 ## Follow a branch
 
@@ -99,10 +108,11 @@ compiler and Make.
 
 ## Guides
 
-- [Practical guide in Portuguese](docs/GUIA_PRATICO.md)
+- [First program and debugging](docs/ADVANCED_GUIDE.md) · [Brazilian Portuguese edition](docs/GUIA_PRATICO.md)
 - [How to use](HOW_TO_USE.md)
 - [How RISC-V works](HOW_RISCV_WORKS.md)
-- [Advanced workspace](docs/ADVANCED_GUIDE.md)
+- [Advanced platform](docs/ADVANCED_PLATFORM.md) · [C17 runtime](docs/ADVANCED_C17_RUNTIME.md)
+- [Virtual devices](docs/DEVICES.md) · [Peripherals](docs/PERIPHERALS.md)
 - [Terminal and panels](docs/TERMINAL_AND_WORKSPACE.md)
 - [C standard library](docs/C_STANDARD_LIBRARY.md)
 - [Linux release notes](docs/releases/1.9.0-rc4.md)

@@ -1,135 +1,132 @@
-# Biblioteca C17 do RISC-V Studio
+# The C17 standard library in RISC-V Studio
 
-O SDK privado do workspace avançado acrescenta oito ABIs, TLS e locks reais
-para uso em vários harts. Veja [Plataforma avançada](ADVANCED_PLATFORM.md) para
-a interface paralela, periféricos e evidências. O [runtime C17 avançado](ADVANCED_C17_RUNTIME.md)
-implementa threads.h no modelo hosted e atomics também em I/E sem A, com
-limites de recursos explícitos e oito ABIs.
-As instruções introdutórias abaixo referem-se ao workspace clássico.
+The [advanced workspace](ADVANCED_PLATFORM.md) has its own SDK with eight
+ABIs, thread-local storage and locks for multiple harts. Its
+[C17 runtime](ADVANCED_C17_RUNTIME.md) implements `threads.h` in hosted
+mode and provides atomics even on I/E profiles without A.
 
-A versão 1.7 substitui o stdio mínimo por Picolibc 1.8.12, incluído no projeto
-com fontes, licenças, receita reproduzível e hashes. A compilação usa essa
-biblioteca convidada em GCC e Clang, com ABI ILP32 (RV32) ou LP64 (RV64).
-Não é preciso instalar uma libc separada para escrever os programas.
+The walkthrough below covers the **classic workspace**. Since version 1.7,
+Studio has used Picolibc 1.8.12 in place of the original minimal stdio.
+The distribution includes sources, licenses, reproducible build instructions
+and hashes. GCC and Clang use this guest library with ILP32 on RV32 or
+LP64 on RV64. No separate libc installation is required.
 
-## Experimentar
+## Try the library
 
-Abra **Arquivo > Novo projeto a partir de modelo > Biblioteca padrão C17**.
-Use **Compilar e carregar**, **Executar** e digite um número decimal com ponto.
-O exemplo usa scanf para double, sqrt/fabs, snprintf, malloc/free, strings e
-fopen/fputs/fgets/fclose. Veja o arquivo em **Exibir > Arquivos do programa**
-(Ctrl+Alt+F); selecione-o e use **Salvar arquivo virtual...** para exportar os bytes.
+1. Under **File**, create a project from the **C17 standard library** template.
+2. Select **Build & load**, then **Run**. Enter a decimal number using a period.
+3. The example reads a `double` with `scanf` and uses `sqrt`, `fabs`, `snprintf`,
+   `malloc`, `free`, strings and the file operations `fopen`, `fputs`, `fgets` and `fclose`.
+4. Open **View → Program files** with **Ctrl+Alt+F**. Select the file and
+   choose **Save virtual file** to export its bytes.
 
-Os controles **… / ↗ / ×** dos painéis têm agora tamanho próprio de 18–24 pixels
-lógicos, sem o espaçamento dos botões de ação. O dimensionamento do sistema
-continua aplicado para telas com escala maior.
+The **… / ↗ / ×** panel controls use 18–24 logical pixels with compact spacing.
+System display scaling still applies.
 
-Executar inicia na velocidade Máxima. Para acompanhar cada instrução, use Passo
-ou escolha uma velocidade menor. O limite inicial é de um milhão de instruções;
-ao atingi-lo, Executar continua do ponto atual.
+**Run** starts at maximum speed. Use **Step** or a slower speed to follow
+individual instructions. The initial limit is one million instructions.
+Choose **Run** again to continue from that point.
 
-Novos projetos usam **256 KiB de RAM e 16 KiB de pilha**. Projetos existentes
-preservam suas escolhas. Se o compilador informar que código/dados e pilha se
-sobrepõem, aumente a RAM nas configurações de máquina e recompile. A pilha não
-é uma área protegida; recursão e arrays locais precisam de espaço suficiente.
+New projects start with **256 KiB of RAM and a 16 KiB stack**. Existing
+projects retain their settings. If the compiler reports an overlap between
+code or data and the stack, increase RAM in machine settings and rebuild.
+The stack has no guard region. Allow enough space for recursion and local arrays.
 
-## Famílias implementadas
+## Library coverage
 
-| Cabeçalho | Funções e recursos |
-|---|---|
-| stdio.h | printf/fprintf/snprintf e variantes va_list; scanf/fscanf/sscanf e variantes; FILE, stdin/stdout/stderr, leitura, escrita, buffering, posição, EOF e erros |
-| stdlib.h | malloc/calloc/realloc/free/aligned_alloc, conversões inteiras e reais, qsort/bsearch, rand/srand, exit/atexit/quick_exit/at_quick_exit/_Exit/abort, ambiente e conversões multibyte |
-| string.h / ctype.h | Memória, strings, busca, comparação, classificação e transformação de caracteres |
-| math.h / tgmath.h | Funções reais em float, double e long double; classificações e seleção por tipo |
-| complex.h | Funções complexas nos três tipos reais |
-| fenv.h | Ambiente de ponto flutuante; capacidades conforme a ISA e as limitações descritas abaixo |
-| inttypes.h | Conversões e formatos dos inteiros de largura definida |
-| wchar.h / wctype.h / uchar.h | Strings e I/O largos, classificação, multibyte e UTF-16/UTF-32 |
-| locale.h | Locale C/POSIX e C.UTF-8; seleção e consulta |
-| time.h | Calendário, conversões, formatação, clock/time/difftime/timespec_get |
-| setjmp.h / signal.h | setjmp/longjmp, signal/raise e sinais C |
-| stdatomic.h | Operações C11/C17 nos perfis com A, incluindo tipos largos e agregados por fallback LLVM |
-| Demais cabeçalhos C17 | assert, limites, tipos, bool, alignas/alignof, va_list/va_copy, noreturn e operadores alternativos |
+| Header | Functions and facilities |
+| --- | --- |
+| `stdio.h` | `printf`, `fprintf`, `snprintf` and `va_list` variants, `scanf`, `fscanf`, `sscanf` and variants, `FILE`, standard streams, reading, writing, buffering, positioning, EOF and errors |
+| `stdlib.h` | `malloc`, `calloc`, `realloc`, `free`, `aligned_alloc`, integer and real conversions, `qsort`, `bsearch`, `rand`, `srand`, `exit`, `atexit`, `quick_exit`, `at_quick_exit`, `_Exit`, `abort`, environment and multibyte conversions |
+| `string.h`, `ctype.h` | Memory, strings, search, comparison, character classification and conversion |
+| `math.h`, `tgmath.h` | Real functions for `float`, `double` and `long double`, classification and type-generic selection |
+| `complex.h` | Complex functions for all three real types |
+| `fenv.h` | Floating-point environment, subject to the ISA and limits below |
+| `inttypes.h` | Conversions and format macros for fixed-width integers |
+| `wchar.h`, `wctype.h`, `uchar.h` | Wide strings and I/O, classification, multibyte, UTF-16 and UTF-32 |
+| `locale.h` | Selection and queries for C/POSIX and C.UTF-8 |
+| `time.h` | Calendar, conversion, formatting, `clock`, `time`, `difftime` and `timespec_get` |
+| `setjmp.h`, `signal.h` | `setjmp`, `longjmp`, `signal`, `raise` and C signals |
+| `stdatomic.h` | C11/C17 atomics on profiles with A, including an LLVM fallback for wide and aggregate types |
+| Other C17 headers | `assert`, limits, types, `bool`, `alignas`, `alignof`, `va_list`, `va_copy`, `noreturn` and alternative operators |
 
-Os SDKs derivados incluem as 68 interfaces opcionais do Anexo K. As APIs de threads dependem do modelo hosted do ambiente avançado.
-Declaração, ligação e contratos de execução são evidências distintas;
-setjmp, que pode ser macro, é verificado por execução. Isso complementa os
-contratos de comportamento e não constitui certificação formal ISO.
+Derived SDKs provide the 68 optional Annex K interfaces. Thread APIs depend
+on advanced hosted mode. Declaration, linking and runtime behavior are checked
+separately. For example, `setjmp` can be a macro and is tested by execution.
+These checks do not establish formal ISO certification.
 
-## Terminal e formatação
+## Terminal and formatted I/O
 
-O botão **Terminal** ou Ctrl+Alt+J abre stdout/stderr e o campo de entrada.
-A saída dos dois streams aparece na mesma área, mantendo objetos FILE distintos.
-`printf` aceita flags, largura, precisão, comprimentos, inteiros largos, ponto
-flutuante, hex float, caracteres/strings largos e `%n`. A família scanf inclui
-float/double/long double, scansets `%[...]`, larguras, supressão e `%n`.
+Open **Terminal** with **Ctrl+Alt+J**. Standard output and error share the
+display area and keep separate `FILE` objects. `printf` supports flags, width,
+precision, length modifiers, wide integers, floating point, hexadecimal
+floating point, wide characters and strings, and `%n`. The `scanf` family
+includes `float`, `double`, `long double`, scansets (`%[...]`), widths,
+assignment suppression and `%n`.
 
-Quando stdin precisa de dados, a máquina aguarda sem consumir instruções,
-tempo virtual ou histórico. Enviar entrada retoma uma execução que estava
-aguardando. Use **EOF** ou **Ctrl+D** dentro do Terminal para encerrar a leitura.
-O evento é representado pelo byte EOT (0x04) na fila do console; o stdio o
-interpreta como EOF. `clearerr(stdin)` permite uma nova leitura posteriormente.
-As funções de baixo nível rv_getchar/rv_service continuam vendo bytes brutos.
+When stdin needs data, the machine waits without consuming instructions,
+virtual time or history. Sending input resumes the waiting program. Press
+**EOF** or **Ctrl+D** in the terminal to end input. The console queues EOT
+(`0x04`), which stdio interprets as EOF. Use `clearerr(stdin)` to read again.
+The low-level `rv_getchar` and `rv_service` functions still see raw bytes.
 
-`fgets` permite leitura limitada por tamanho. Para validar números fora da faixa,
-use fgets com strtol/strtoll/strtod e verifique endptr e errno. O scanf padrão
-não promete o comportamento especial de rejeição de overflow do antigo SDK
-mínimo. Use largura com `%s` e scansets para respeitar o tamanho do destino.
+Use `fgets` to bound input length. For numeric range checks, follow it with
+`strtol`, `strtoll` or `strtod` and inspect `endptr` and `errno`. Standard `scanf`
+does not guarantee the old minimal SDK's special overflow rejection. Set field
+widths for `%s` and scansets to fit the destination and its terminating NUL.
 
-## Arquivos e memória
+## Files and memory
 
-Os nomes usados em fopen referem-se ao filesystem em RAM da máquina simulada.
-Há até 64 arquivos/slots e 61 descritores de arquivo, além de stdin/out/err;
-comprimentos e quantidades também ficam limitados pela RAM disponível. São
-implementados modos r/w/a, +, b e x, truncamento, append, seeks, posição,
-remove/rename, arquivos temporários, buffering e erros.
+`fopen` uses the simulated RAM filesystem. It has up to 64 file slots and 61
+file descriptors in addition to stdin, stdout and stderr. RAM also limits
+lengths and counts. Supported operations include `r`, `w` and `a` with the
+applicable `+`, `b` and `x` modifiers, truncation, append, seeking, positioning,
+removal, renaming, temporary files, buffering and error handling.
 
-**Arquivos do programa** mostra nomes, tamanhos e prévia de texto ou bytes.
-Escritas buffered aparecem no armazenamento depois de fflush/fclose. Salvar
-exporta todos os bytes, mesmo quando a prévia é truncada. Arquivos, cursores,
-FILE, heap e buffers fazem parte da RAM: projetos salvos os conservam;
-Back/Replay os reverte no histórico retido; Reiniciar volta ao estado inicial.
+**Program files** shows names, sizes and text or byte previews. Buffered
+writes reach storage after `fflush` or `fclose`. Export saves every byte even
+if the preview is shorter. Files, cursors, `FILE` objects, heap and buffers
+live in RAM. Saved projects preserve them, **Back** and **Replay** traverse
+the retained history, and **Reset** restores the initial state.
 
-O heap ocupa o espaço entre a imagem carregada e a reserva de pilhas. Falhas de
-alocação retornam NULL/errno. A execução continua sujeita aos limites de RAM,
-saída (64 KiB), histórico e instruções do simulador.
+The heap lies between the loaded image and the reserved stacks. Allocation
+failure returns `NULL` and sets `errno`. RAM, visible output (64 KiB), history
+and instruction limits still apply.
 
-## Ambiente e limites declarados
+## Classic environment and limits
 
-- main recebe argc=1 e argv[0]="program" no modo de um hart; retornar de main
-  passa por exit, callbacks e finalização dos streams. O modo de vários harts
-  mantém a extensão de startup anterior, com main(hart, count) e saída por hart.
-- O ambiente convidado contém LANG=C.UTF-8, TZ=UTC0 e RISCV_STUDIO=1. O locale
-  inicial C permanece o exigido pela linguagem; setlocale(LC_ALL, "") escolhe
-  o ambiente virtual. Número decimal usa ponto. Outros locales podem falhar.
-- O tempo é determinístico: época UTC 2000-01-01, um tick/instrução aposentada
-  equivale a um microssegundo didático. Datas e clock seguem esse relógio.
-- system(NULL) informa ausência de processador de comandos; system(comando)
-  retorna -1/ENOSYS. Sinais são entregues por raise, sem sinais externos do host.
-- Nos perfis sem D, double usa operações de software de 64 bits; com D, o
-  compilador pode emitir operações binary64. long double usa software de 128 bits.
-  As bibliotecas pré-compiladas de matemática preservam o ABI soft-float e podem
-  usar software internamente. Variantes da libc com F usam operações binary32. rint/nearbyint/lrint
-  e llrint respeitam a direção anunciada também nos tipos de software. A libc
-  não promete conformidade completa com os anexos IEC 60559 F/G nem mudança
-  de arredondamento de toda operação soft-float do compilador.
-- Atomics requerem A; nos demais perfis __STDC_NO_ATOMICS__ é definido. O fallback
-  largo usa locks em RAM, sem threads do host. Harts são hardware virtual,
-  não uma implementação do scheduler ou da API threads.h de C11.
-- Threads/TLS opcionais de C11 não são oferecidos pelo workspace clássico
-  (__STDC_NO_THREADS__=1). O modelo hosted do workspace avançado oferece essas APIs.
-  A biblioteca clássica usa estado compartilhado;
-  programas com vários harts devem sincronizar chamadas que compartilham esse estado.
-- A referência é ISO C17. APIs POSIX, WinAPI, conio.h, bibliotecas gráficas do
-  sistema e extensões de outros padrões têm contratos próprios. O display do
-  simulador continua disponível por rv_display.h e Exibir > Display gráfico.
+- On one hart, `main` receives `argc=1` and `argv[0]="program"`. Returning
+  passes through `exit`, callbacks and stream finalization. Multiple harts
+  use the earlier `main(hart, count)` extension with per-hart exit.
+- The guest environment supplies `LANG=C.UTF-8`, `TZ=UTC0` and `RISCV_STUDIO=1`.
+  Programs start in the C locale. `setlocale(LC_ALL, "")` selects the virtual
+  environment. The decimal separator is a period. Other locales may fail.
+- Virtual time starts at 2000-01-01 UTC. Each retired instruction advances
+  the clock one simulated microsecond. Calendar functions and `clock` use it.
+- `system(NULL)` reports no command processor. `system(command)` returns
+  `-1` with `ENOSYS`. Signals come from `raise`, independently of host signals.
+- Without D, `double` uses 64-bit software operations. With D, the compiler
+  can emit binary64 instructions. `long double` uses 128-bit software.
+  Prebuilt math libraries preserve the soft-float ABI and may use software
+  internally. F-enabled libc variants use binary32 operations. `rint`,
+  `nearbyint`, `lrint` and `llrint` follow the advertised rounding direction
+  even for software types. The library makes no claim of full IEC 60559
+  Annex F/G conformance or dynamic rounding across every compiler-generated
+  soft-float operation.
+- Classic atomics require A. Other profiles define `__STDC_NO_ATOMICS__`.
+  The wide fallback uses locks in simulated RAM without host threads.
+- The classic workspace defines `__STDC_NO_THREADS__=1`. Its virtual harts
+  have shared library state, so programs must synchronize calls that share
+  it. C11 threads and TLS are available in advanced hosted mode.
+- The reference is ISO C17. POSIX, WinAPI, `conio.h`, host graphics libraries
+  and other standards have separate interfaces. Use `rv_display.h` and
+  **View → Graphic display** for the simulator's display.
 
-## Interfaces opcionais do Anexo K
+## Optional Annex K interfaces
 
-Os SDKs atuais acrescentam as 68 interfaces do Anexo K de C17. Para obter suas
-declarações, defina `__STDC_WANT_LIB_EXT1__` como 1 antes de incluir os cabeçalhos.
-O valor deve permanecer igual em todas as inclusões. O compilador da IDE anuncia
-`__STDC_LIB_EXT1__=201112L`; `RSIZE_MAX` limita os tamanhos aceitos por essas APIs.
+Define `__STDC_WANT_LIB_EXT1__` as 1 before including headers and keep the
+value consistent across all inclusions. The IDE compiler advertises
+`__STDC_LIB_EXT1__=201112L`. `RSIZE_MAX` limits accepted sizes.
 
 ```c
 #define __STDC_WANT_LIB_EXT1__ 1
@@ -151,42 +148,42 @@ int main(void)
 }
 ```
 
-Em `scanf_s`, cada conversão não suprimida `%c`, `%s` ou `%[` recebe um ponteiro
-e, logo depois, o número real de elementos do destino, com tipo `rsize_t`.
-Um buffer insuficiente causa falha de correspondência; não autoriza escrever
-fora dele. O tamanho de um destino `wchar_t` conta elementos, não bytes.
-Essas interfaces não conseguem descobrir o tamanho verdadeiro de um objeto a
-partir de um ponteiro; o programa deve informar esse tamanho corretamente.
+For every unsuppressed `%c`, `%s` or `%[` conversion, pass `scanf_s` a pointer
+followed immediately by the actual destination capacity as `rsize_t`.
+Insufficient space causes a matching failure. For `wchar_t`, count elements
+rather than bytes. These APIs rely on the caller to supply the correct size.
 
-`snprintf_s` e `snwprintf_s` permitem truncamento e retornam o comprimento que
-seria necessário. `sprintf_s` e `swprintf_s` tratam falta de espaço como violação
-de contrato. O especificador `%n` é proibido na saída formatada dessas APIs;
-permanece disponível na entrada. `%%n` representa texto literal.
+`snprintf_s` and `snwprintf_s` allow truncation and return the required length.
+`sprintf_s` and `swprintf_s` treat insufficient space as a constraint violation.
+Annex K formatted output prohibits `%n`. Input still permits it, and `%%n`
+represents literal text.
 
-As funções de cópia, concatenação, tokenização, memória, conversão multibyte,
-tempo, ambiente, ordenação e arquivos também seguem os contratos do Anexo K.
-As assinaturas são as de ISO C17, incluindo `gmtime_s(timer, result)` e
-`localtime_s(timer, result)`, que retornam `struct tm *`.
+Copying, concatenation, tokenization, memory, multibyte conversions, time,
+environment, sorting and file functions follow the Annex K contracts. The
+ISO C17 signatures `gmtime_s(timer, result)` and `localtime_s(timer, result)`
+return `struct tm *`.
 
-Violações chamam o tratador registrado por `set_constraint_handler_s`. A limpeza
-exigida do destino ocorre antes dessa chamada. O tratador padrão encerra o
-programa convidado; `ignore_handler_s` permite tratar o valor de retorno e
-`abort_handler_s` solicita encerramento. Um tratador pode retornar ou usar
-`longjmp`; os locks internos são liberados antes da chamada.
+On a violation, the implementation performs the required destination cleanup,
+releases internal locks and calls the handler registered with
+`set_constraint_handler_s`. The default terminates the guest. Use
+`ignore_handler_s` to inspect return values or `abort_handler_s` to request
+termination. A handler may return or use `longjmp`.
 
-Os arquivos continuam pertencendo ao sistema de arquivos virtual isolado do
-programa. O modificador `u` dos modos de abertura é aceito, sem criar usuários
-ou permissões do sistema operacional dentro desse ambiente. Prefira `tmpfile_s`
-a criar um arquivo posteriormente a partir de `tmpnam_s`: entre obter o nome e
-criá-lo, outro código do programa pode usá-lo.
+Files remain in the guest's isolated virtual filesystem. The `u` mode modifier
+is accepted without creating operating system accounts or permissions. Prefer
+`tmpfile_s` over creating a file later with a name obtained from `tmpnam_s`.
+Other guest code may use that name in the interval.
 
-As bibliotecas anteriores e os SDKs capturados em projetos continuam preservados.
-As implementações novas estão em `runtime/annex_k`; o gerador verificável é
-`tools/prepare_annex_k.py`. O inventário e os relatórios distinguem os testes
-finitos realizados de uma certificação universal da norma.
+## Library sources and compatibility
 
-Fontes e proveniência: `third_party/picolibc/`, `third_party/compiler-rt/`,
-`tools/prepare_libc.py`, `tools/prepare_atomics.py` e os manifests em runtime/libc.
-O uso normal da biblioteca é offline. A receita corrige flush/append, reserva espaço para callbacks internos e o macro I
-para Clang C17 estrito; a camada convidada corrige arredondamento dinâmico dos
-reais de software e implementa os serviços da máquina virtual.
+Earlier libraries and SDKs captured in projects are preserved. New interfaces
+live in `runtime/annex_k` and the build tool is `tools/prepare_annex_k.py`.
+The inventory and reports identify the finite test cases performed.
+
+The source distribution includes `third_party/picolibc/`,
+`third_party/compiler-rt/`, `tools/prepare_libc.py`, `tools/prepare_atomics.py`
+and the manifests in `runtime/libc`. Normal use is offline. The build recipe
+fixes flush and append handling, reserves space for internal callbacks and
+corrects the `I` macro for strict Clang C17. The guest layer handles dynamic
+rounding for software floating-point types and implements the virtual machine
+services.

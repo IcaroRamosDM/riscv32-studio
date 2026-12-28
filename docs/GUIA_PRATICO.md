@@ -1,14 +1,14 @@
 # Do primeiro programa à depuração em RISC-V
 
-O espaço avançado abre por padrão. **Aprenda na prática**, acima do editor,
-abre os **Tutoriais e exemplos**. Você também os encontra em **Ajuda**.
-Escolher um tutorial mostra as instruções e uma prévia; **Abrir exemplo editável**
-cria o rascunho e seleciona sua ISA, ambiente e quantidade de harts.
-Fontes não salvas são confirmadas antes da substituição.
+O espaço avançado abre por padrão. Use **Ajuda → Tutoriais e exemplos**
+para localizar cada exemplo pelo nome. Selecione um tutorial para ver as
+instruções e a prévia. **Abrir exemplo editável** cria o rascunho e seleciona
+a ISA, o ambiente e a quantidade de harts. Se houver edições pendentes, o
+programa pede confirmação antes de substituir os arquivos.
 
 ## Imprima uma mensagem
 
-[Abra o tutorial Hello World](tutorial:hello). Use **Compilar e carregar**
+**Abra o tutorial Hello World**. Use **Compilar e carregar**
 (**Ctrl+Enter**) e depois **Executar** (**F5**). A mensagem aparece no
 **Terminal**, junto à parte inferior da interface.
 
@@ -22,7 +22,7 @@ Se o painel estiver fechado, use **Exibir > Painéis > Terminal**. O botão
 
 ## Converse com scanf
 
-[Abra o tutorial de entrada](tutorial:input). Execute e espere a pergunta.
+**Abra o tutorial de entrada**. Execute e espere a pergunta.
 No campo abaixo da saída do Terminal, digite `Ada` e pressione **Enter**.
 Use um nome sem espaços: neste exemplo, `%31s` lê uma palavra.
 Na segunda pergunta, digite `7` e pressione Enter. A execução continua
@@ -43,7 +43,7 @@ seu painel mostra comunicação serial, filas e erros de transmissão.
 
 ## Veja o que uma linha de C faz
 
-[Abra o tutorial de alterações reversíveis](tutorial:reverse). Com otimização
+**Abra o tutorial de alterações reversíveis**. Com otimização
 **0**, compile e carregue. Em **Símbolos**, clique duas vezes em `result` para
 revelar seu endereço no painel **Memória**. Use **Avançar instrução** (**F6**)
 para acompanhar as escritas.
@@ -64,7 +64,7 @@ quando a fonte correspondente foi carregada.
 
 ## Programe diretamente em Assembly
 
-[Abra Hello World em Assembly](tutorial:assembly). O exemplo fornece `_start`
+**Abra Hello World em Assembly**. O exemplo fornece `_start`
 e usa `lbu`, `addi`, desvio e `ecall`. Acompanhe `t0`, `t1`, `a0` e `a7`.
 O serviço didático **0x100** imprime o byte em `a0`; o serviço **93** encerra
 com o código em `a0`. O número do serviço vai em `a7` neste perfil RV64I.
@@ -78,31 +78,31 @@ O montador também expande pseudoinstruções como `la` e `li`. Compare o texto
 com a tabela de instruções para enxergar a expansão. Altere a mensagem: a
 constante definida pela diferença entre os rótulos acompanha seu tamanho.
 
-[No próximo exemplo, C chama uma instrução Assembly](tutorial:mixed). As
+**No próximo exemplo, C chama uma instrução Assembly**. As
 restrições do Assembly inline descrevem os operandos ao compilador. Para
 separar o código em um arquivo `.S`, adicione-o ao projeto e marque-o para
 compilação. A ISA selecionada precisa conter as instruções utilizadas.
 
 ## Explore os dispositivos com um resultado concreto
 
-- [Arquivos virtuais](tutorial:files): cria `result.txt` na RAM simulada. Abra
+- **Arquivos virtuais**: cria `result.txt` na RAM simulada. Abra
   **Exibir > Painéis > Arquivos do programa** para ver seus bytes. **Salvar
   arquivo** exporta uma cópia para o local escolhido no notebook.
-- [Tela gráfica](tutorial:display): desenha uma diagonal de 64 pixels em uma
+- **Tela gráfica**: desenha uma diagonal de 64 pixels em uma
   tela de 64 por 32. O botão **Abrir painel de inspeção** revela a tela.
   Avance pelo laço e use Voltar/Reproduzir para acompanhar os pixels na RAM.
-- [Threads C17](tutorial:threads): dois harts cooperam com `threads.h` e
+- **Threads C17**: dois harts cooperam com `threads.h` e
   `stdatomic.h`. O modelo **Threads C17** inicia `main` uma vez e o programa
   termina com contador **200**, após a junção da thread.
-- [Reserva LR/SC](tutorial:atomic): acompanhe a reserva e a escrita
+- **Reserva LR/SC**: acompanhe a reserva e a escrita
   condicional. Editar os bytes reservados entre LR e SC invalida a reserva;
   o programa pode então produzir um resultado diferente do de referência.
-- [Ponto flutuante](tutorial:floating): compare o resultado **5,25** com os
+- **Ponto flutuante**: compare o resultado **5,25** com os
   bits binary64 e os indicadores de arredondamento. A saída do programa usa
   ponto decimal, como está escrito no código.
-- [Vetores](tutorial:vector): carregue quatro elementos, some dez e observe
+- **Vetores**: carregue quatro elementos, some dez e observe
   `[11, 12, 13, 14]` nos registradores vetoriais e na memória.
-- [Interrupções](tutorial:timer): no ambiente **Firmware**, o tratador recebe
+- **Interrupções**: no ambiente **Firmware**, o tratador recebe
   três interrupções do temporizador e imprime `123`. Inspecione `mepc`,
   `mcause` e `mstatus` e volte pela entrada da interrupção.
 
